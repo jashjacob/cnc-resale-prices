@@ -514,3 +514,15 @@ nav.main a .machine-type-icon{width:19px;height:19px;flex:none}
  .model-visual .machine-illustration{width:120px;height:120px}
 }
 
+
+/* Model line drawings */
+.model-visual.has-model-art{padding:20px 24px 16px}
+.model-visual .model-art{width:min(460px,100%);height:auto;display:block}
+.model-card-art{display:flex;align-items:center;justify-content:center;margin:-20px -20px 0;padding:14px 16px 10px;border-radius:23px 23px 0 0;background:radial-gradient(ellipse at 0% 0%,#ffe5d9 0,transparent 45%),radial-gradient(ellipse at 100% 0%,#c5dfd4 0,transparent 48%),#fafaf7;border-bottom:1px solid #f0f0ec}
+.model-card-art .model-art{width:100%;max-width:250px;height:auto;display:block;transition:transform .25s var(--ease)}
+.model:hover .model-card-art .model-art{transform:scale(1.03)}
+.pop-icon.pop-art{border-radius:12px;background:#fff;border:1px solid #eeeeea;width:64px;height:46px;overflow:hidden}
+.pop-icon.pop-art .model-art{width:62px;height:auto;display:block}
+.dark-tile .pop-icon.pop-art{width:100%;max-width:250px;height:auto;aspect-ratio:320/220;border-radius:18px;margin:8px 0 14px;border:0}
+.dark-tile .pop-icon.pop-art .model-art{width:100%}
+@media (max-width:640px){.model-visual.has-model-art{padding:14px 12px 12px}.model-visual .model-art{width:min(360px,100%)}}
