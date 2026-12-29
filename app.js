@@ -210,7 +210,130 @@ document.addEventListener('DOMContentLoaded',()=>{
      }
    });
  }
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.more[open]').forEach(d=>d.removeAttribute('open'));if(toggle)setMenu(false)}});
+ // Mobile search overlay
+ const mobSearchBtn=$('mob-search-btn'),mobSearchOverlay=$('mob-search-overlay'),mobSearchClose=$('mob-search-close');
+ const mobForm=$('mob-search-form'),mobInput=$('mob-gs'),mobResults=$('mob-gs-results');
+ let mobActive=-1;
+ const setLock=on=>{document.documentElement.classList.toggle('mob-lock',on);document.body.classList.toggle('mob-lock',on)};
+ const closeMobSearch=()=>{
+   if(!mobSearchOverlay||mobSearchOverlay.hidden)return;
+   mobSearchOverlay.classList.remove('open');
+   mobSearchOverlay.hidden=true;
+   if(mobSearchBtn){mobSearchBtn.setAttribute('aria-expanded','false');mobSearchBtn.focus()}
+   if(mobResults){mobResults.hidden=true;mobResults.innerHTML=''}
+   if(mobInput)mobInput.setAttribute('aria-expanded','false');
+   mobActive=-1;
+   setLock(false);
+ };
+ const openMobSearch=()=>{
+   if(!mobSearchOverlay)return;
+   closeMobSheet();
+   mobSearchOverlay.hidden=false;
+   requestAnimationFrame(()=>mobSearchOverlay.classList.add('open'));
+   if(mobSearchBtn)mobSearchBtn.setAttribute('aria-expanded','true');
+   setLock(true);
+   if(mobInput){mobInput.focus();if(mobInput.value.trim())renderMobSearch()}
+   getIndex().catch(()=>{});
+ };
+ function renderMobSearch(){
+   if(!mobInput||!mobResults)return;
+   const q=mobInput.value.trim().toLowerCase();
+   if(!q){mobResults.hidden=true;mobResults.innerHTML='';mobInput.setAttribute('aria-expanded','false');mobActive=-1;return}
+   getIndex().then(data=>{
+     if(mobInput.value.trim().toLowerCase()!==q)return;
+     const words=q.split(/\s+/);
+     const found=data.filter(x=>words.every(w=>(x[0]+' '+x[1]).toLowerCase().includes(w))).slice(0,8);
+     mobResults.innerHTML=found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
+       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(mobInput.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>';
+     mobActive=-1;mobResults.hidden=false;mobInput.setAttribute('aria-expanded','true');
+   }).catch(()=>{mobResults.innerHTML='<p>Search is unavailable. Press Enter to search benchmarks.</p>';mobResults.hidden=false});
+ }
+ if(mobSearchBtn)mobSearchBtn.addEventListener('click',openMobSearch);
+ if(mobSearchClose)mobSearchClose.addEventListener('click',closeMobSearch);
+ if(mobSearchOverlay)mobSearchOverlay.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.close==='mob-search')closeMobSearch()});
+ if(mobInput&&mobForm){
+   mobInput.addEventListener('input',renderMobSearch);
+   mobInput.addEventListener('keydown',e=>{
+     const links=[...(mobResults?mobResults.querySelectorAll('a'):[])];
+     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+       e.preventDefault();if(!links.length)return;
+       mobActive=(mobActive+(e.key==='ArrowDown'?1:-1)+links.length)%links.length;
+       links.forEach((a,i)=>a.classList.toggle('active',i===mobActive));links[mobActive].scrollIntoView({block:'nearest'});
+     }else if(e.key==='Enter'&&mobActive>=0&&mobResults&&!mobResults.hidden){e.preventDefault();links[mobActive].click()}
+     else if(e.key==='Escape'){closeMobSearch()}
+   });
+   mobForm.addEventListener('submit',e=>{
+     const q=mobInput.value.trim().toLowerCase();if(!q){e.preventDefault();return}
+     if(index){
+       const exact=index.find(x=>x[0].toLowerCase()===q);
+       if(exact){e.preventDefault();location.href=PFX+exact[2];return}
+     }
+     e.preventDefault();
+     const model=index&&index.some(x=>x[1]==='Model & specs'&&x[0].toLowerCase().includes(q));
+     location.href=PFX+(model?'/models/?q=':'/benchmarks/?k=brand&q=')+encodeURIComponent(mobInput.value.trim());
+   });
+ }
+
+ // Mobile More bottom sheet
+ const mobMoreBtn=$('mob-more-btn'),mobSheet=$('mob-more-sheet'),mobSheetPanel=$('mob-sheet-panel'),mobMoreClose=$('mob-more-close');
+ function closeMobSheet(returnFocus){
+   if(!mobSheet||mobSheet.hidden)return;
+   mobSheet.classList.remove('open');
+   mobSheet.hidden=true;
+   if(mobMoreBtn){mobMoreBtn.setAttribute('aria-expanded','false');if(returnFocus)mobMoreBtn.focus()}
+   setLock(false);
+ }
+ function openMobSheet(){
+   if(!mobSheet)return;
+   closeMobSearch();
+   mobSheet.hidden=false;
+   requestAnimationFrame(()=>mobSheet.classList.add('open'));
+   if(mobMoreBtn)mobMoreBtn.setAttribute('aria-expanded','true');
+   setLock(true);
+   if(mobMoreClose)mobMoreClose.focus();
+ }
+ if(mobMoreBtn)mobMoreBtn.addEventListener('click',()=>{if(mobSheet&&!mobSheet.hidden)closeMobSheet(true);else openMobSheet()});
+ if(mobMoreClose)mobMoreClose.addEventListener('click',()=>closeMobSheet(true));
+ if(mobSheet){
+   mobSheet.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.close==='mob-sheet')closeMobSheet(true)});
+   mobSheet.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMobSheet(false)));
+ }
+ if(mobSheetPanel){
+   let startY=0,curY=0,dragging=false;
+   mobSheetPanel.addEventListener('touchstart',e=>{
+     if(mobSheetPanel.scrollTop<=0&&e.touches.length===1){startY=e.touches[0].clientY;curY=startY;dragging=true;mobSheetPanel.style.transition='none'}
+   },{passive:true});
+   mobSheetPanel.addEventListener('touchmove',e=>{
+     if(!dragging)return;
+     curY=e.touches[0].clientY;
+     const dy=curY-startY;
+     if(dy>0)mobSheetPanel.style.transform='translateY('+dy+'px)';
+   },{passive:true});
+   mobSheetPanel.addEventListener('touchend',()=>{
+     if(!dragging)return;
+     dragging=false;
+     mobSheetPanel.style.transition='';
+     const dy=curY-startY;
+     mobSheetPanel.style.transform='';
+     if(dy>60)closeMobSheet(true);
+   });
+ }
+
+ // Floating back-to-top pill (appears after 2 screens of scroll)
+ const btt=$('back-to-top');
+ if(btt){
+   let ticking=false;
+   const updateBtt=()=>{
+     ticking=false;
+     const show=window.scrollY>(window.innerHeight*2);
+     btt.classList.toggle('show',show);
+   };
+   window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(updateBtt)}},{passive:true});
+   updateBtt();
+   btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+ }
+
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.more[open]').forEach(d=>d.removeAttribute('open'));if(toggle)setMenu(false);closeMobSheet(true);closeMobSearch()}});
 });
 
 // ---------------- Custom Submit & Newsletter Forms ----------------
