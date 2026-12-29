@@ -25,7 +25,7 @@ A simple dashboard for anyone buying, selling or valuing a second-hand CNC machi
 
 - **[Price benchmarks](https://jashjacob.github.io/cnc-resale-prices/benchmarks/):** low, median and high asking prices by machine type, brand, year and region.
 - **[What's my machine worth?](https://jashjacob.github.io/cnc-resale-prices/worth/):** pick a machine type, brand and year to get an indicative price band.
-- **[Models & specs](https://jashjacob.github.io/cnc-resale-prices/models/):** spec sheets for 31 popular models, from ACE and LMW lathes to BFW, Jyoti and Haas VMCs.
+- **[Models & specs](https://jashjacob.github.io/cnc-resale-prices/models/):** spec sheets for 59 popular models, from ACE and LMW lathes to BFW, Jyoti and Haas VMCs.
 - **Price movement:** how asking prices have shifted over time, and how much sellers tend to cut when they reprice.
 - **[Submit a machine](https://jashjacob.github.io/cnc-resale-prices/submit/):** dealers and owners can share stock or a recent sale.
 
