@@ -15,11 +15,17 @@ const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
 $('bb').innerHTML=rs.map(r=>'<tr><td>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr><td colspan="7" class="muted">No benchmark groups match.</td></tr>'};
-['bk','bt','bq','bs'].forEach(i=>$(i).oninput=run);run()}
+['bk','bt','bq','bs'].forEach(i=>$(i).oninput=run);
+const applyParams=()=>{const p=new URLSearchParams(location.search);
+if(p.has('k')&&[...$('bk').options].some(o=>o.value===p.get('k')))$('bk').value=p.get('k');
+if(p.has('t')&&D.types[p.get('t')])$('bt').value=p.get('t');
+if(p.has('q'))$('bq').value=p.get('q');};
+applyParams();run()}
 function initModels(){const cards=[...document.querySelectorAll('#mg .model')];const ts=[...new Set(cards.map(c=>c.dataset.type))],bs=[...new Set(cards.map(c=>c.dataset.brand))].sort();
 ts.forEach(t=>opt($('mt'),t));bs.forEach(b=>opt($('mb'),b));
 const run=()=>{const t=$('mt').value,b=$('mb').value,q=$('mq').value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!t||c.dataset.type===t)&&(!b||c.dataset.brand===b)&&(!q||c.dataset.q.includes(q));c.hidden=!ok;if(ok)n++});$('mcnt').textContent=n+' model'+(n===1?'':'s')};
-['mt','mb','mq'].forEach(i=>$(i).oninput=run);run();if(location.hash){const el=document.querySelector(location.hash);if(el){el.scrollIntoView();el.style.outline='3px solid #f59e0b'}}}
+['mt','mb','mq'].forEach(i=>$(i).oninput=run);
+$('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}}
 async function initWorth(){await load();const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
 const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b+(d.brands[b].n<D.min_n?' (limited data)':'')));
 $('wr').length=1;Object.keys(d.regions).sort().forEach(r=>opt($('wr'),'r:'+r,r));Object.keys(d.cities).sort().forEach(c=>opt($('wr'),'c:'+c,c+' (city)'));};
@@ -33,11 +39,144 @@ const pick=(t,b,y,rg)=>{const d=T[t],notes=[];let base=d.all,baseLab='all used '
   if(b&&base!==d.all){rs=kind==='r'?(d.brand_region[b]||{})[name]:null} else rs=(kind==='r'?d.regions:d.cities)[name];
   if(rs&&rs.n>=D.min_n&&!(y&&s!==base)){s=rs;lab=baseLab+', '+name} else notes.push('Not enough data for '+name+' within this selection, so the wider benchmark is shown.');}
  return {s,lab,notes}};
-const run=()=>{const t=$('wt').value,b=$('wb').value.replace(/^b:/,''),y=$('wy').value,rg=$('wr').value;const p=pick(t,b,y,rg),s=p.s;
-$('wres').innerHTML='<div class="result"><div class="small muted" style="text-transform:uppercase;letter-spacing:.5px;font-weight:700">Indicative asking-price band</div><h2 style="margin:4px 0 6px">'+E(p.lab)+'</h2>'
-+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')
-+'<div class="kpis"><div class="kpi"><div class="l">Low</div><div class="v">'+L(s.lo)+'</div></div><div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div><div class="kpi"><div class="l">High</div><div class="v">'+L(s.hi)+'</div></div></div>'
-+bar(s,true)+'<p style="margin:12px 0 4px">Based on <b>'+s.n+'</b> similar used machines. '+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'')+'</p>'
-+'<p style="margin:6px 0"><b>Common CNC controls:</b> '+tags(s.ctl)+'</p>'
-+'<p class="note">Asking prices, usually excl. GST. Typical range across the Indian used market; condition, hours, control and accessories matter.</p></div>'};
-$('wt').value=Object.keys(T)[0];fill();$('wt').onchange=()=>{fill();run()};['wb','wy','wr'].forEach(i=>$(i).onchange=run);run()}
+const run=()=>{const t=$('wt').value,b=$('wb').value.replace(/^b:/,''),y=$('wy').value,rg=$('wr').value;const p=pick(t,b,y,rg);
+$('wres').innerHTML=renderWorth(p);
+document.querySelectorAll('#type-pills button').forEach(x=>{const on=x.dataset.type===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})};
+$('wt').value=Object.keys(T)[0];fill();$('wt').onchange=()=>{fill();run()};['wb','wy','wr'].forEach(i=>$(i).onchange=run);Object.keys(T).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.type=t;b.textContent=t;$('type-pills').appendChild(b);b.onclick=()=>{$('wt').value=t;fill();run()}});
+$('worth-reset').onclick=()=>{$('wt').value=Object.keys(T)[0];fill();$('wy').value='';run()};
+run()}
+
+// Shared dashboard interactions
+const PARAMS=new URLSearchParams(location.search);
+function labelTables(root=document){
+ root.querySelectorAll('table.data').forEach(t=>{
+  const labels=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(!td.hasAttribute('data-label'))td.setAttribute('data-label',labels[i]||'') }));
+ });
+}
+function svgGaugeResult(s){
+ const cx=150,cy=142,n=15;
+ const pt=(r,a)=>{a=a*Math.PI/180;return (cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)};
+ const pos=s.hi>s.lo?(s.med-s.lo)/(s.hi-s.lo):.5;
+ let paths='';
+ for(let i=0;i<n;i++){
+  const a=180+i*180/n+2.5,b=180+(i+1)*180/n-2.5;
+  const active=(i+.5)/n<=pos || i===0;
+  const nearest=Math.min(n-1,Math.max(0,Math.floor(pos*n)));
+  const c=i===nearest?'#171719':'#079b43';
+  paths+='<path d="M'+pt(126,a)+' A90 90 0 0 1 '+pt(126,b)+' L'+pt(91,b)+' A128 128 0 0 0 '+pt(91,a)+' Z" fill="'+c+'" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"/>';
+ }
+ return '<div class="gauge"><svg viewBox="0 0 300 158" role="img" aria-label="Median '+L(s.med)+' within the asking range '+L(s.lo)+' to '+L(s.hi)+'">'+paths+'</svg><div class="gauge-label"><b>'+L(s.med)+'</b><span>Median asking price</span></div></div>';
+}
+function renderWorth(p){
+ const s=p.s;
+ const lo=s.lo,hi=s.hi,pos=hi>lo?(s.med-lo)/(hi-lo)*100:50;
+ return '<div class="result"><span class="eyebrow">Indicative asking-price band</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · December 2026</div>'
+ +(p.notes.length?'<div style="margin-top:16px">'+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')+'</div>':'')
+ +svgGaugeResult(s)
+ +'<div class="result-legend"><i class="g"></i>Asking range<i style="margin-left:8px"></i>Median position</div><div class="kpis"><div class="kpi"><div class="l">Low</div><div class="v">'+L(s.lo)+'</div></div><div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div><div class="kpi"><div class="l">High</div><div class="v">'+L(s.hi)+'</div></div></div>'
+ +'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Low to high asking range"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>'
+ +'<div class="result-meta"><span>Based on <b>'+s.n+'</b> similar used machines</span>'+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'<span class="pill green">Indicative benchmark</span>')+'</div>'
+ +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
+ +'<p class="note">Asking prices, usually excl. GST. Condition, hours, control and accessories affect the value.</p></div>';
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+ labelTables();
+ const toggle=$('menu-toggle'),sidebar=$('sidebar');
+ const setMenu=open=>{sidebar.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')};
+ if(toggle)toggle.addEventListener('click',()=>setMenu(!sidebar.classList.contains('open')));
+ document.querySelectorAll('.sidebar nav a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+ document.addEventListener('click',e=>{
+   document.querySelectorAll('.more[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')});
+   if(sidebar&&!sidebar.contains(e.target))setMenu(false);
+   if(!e.target.closest('.search'))closeSearch();
+ });
+ const syncNav=()=>{
+   if(location.pathname.replace(/\/$/,'')===PFX && location.hash==='#movement'){
+     document.querySelectorAll('.sidebar nav a').forEach(a=>{const on=a.getAttribute('href').endsWith('/#movement');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+   }
+ };
+ syncNav();window.addEventListener('hashchange',syncNav);
+
+ const hf=$('home-filter');
+ if(hf)hf.addEventListener('change',()=>{
+   const v=hf.value;
+   document.querySelectorAll('#home-bench tr').forEach(tr=>{tr.hidden=!!v&&(v.startsWith('g:')?tr.dataset.group!==v.slice(2):tr.dataset.type!==v.slice(2))});
+ });
+
+ document.querySelectorAll('.pchart').forEach(chart=>{
+   const cols=[...chart.querySelectorAll('.pcol')],initial=chart.querySelector('.pcol.selected')||cols[0];
+   const tip=chart.querySelector('.pc-tip');
+   const show=c=>{
+     cols.forEach(x=>{
+       const on=x===c;x.classList.toggle('selected',on);
+       const rect=x.querySelector('.pbar rect');
+       if(rect){const f=rect.getAttribute('fill');rect.setAttribute('fill',f.replace(/[ld]\)$/,on?'d)':'l)'));}
+     });
+     tip.querySelector('.tip-title b').textContent=c.dataset.type;
+     ['lo','med','hi','n'].forEach(k=>tip.querySelector('.t-'+k).textContent=c.dataset[k]);
+   };
+   cols.forEach(c=>{
+     const a=c.querySelector('.pbar-hit');
+     a.addEventListener('pointerenter',()=>show(c));
+     a.addEventListener('focus',()=>show(c));
+     a.addEventListener('click',e=>{
+       if(window.matchMedia('(hover: none)').matches && !c.classList.contains('selected')){e.preventDefault();show(c);}
+     });
+   });
+   chart.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')show(initial)});
+   chart.addEventListener('focusout',e=>{if(!chart.contains(e.relatedTarget))show(initial)});
+ });
+
+ const bb=$('bb');
+ if(bb){labelTables();new MutationObserver(()=>labelTables()).observe(bb,{childList:true});}
+
+ const input=$('gs'),results=$('gs-results'),form=$('global-search');
+ let index=null,active=-1;
+ function closeSearch(){if(results){results.hidden=true;input.setAttribute('aria-expanded','false');active=-1}}
+ const getIndex=()=>index?Promise.resolve(index):fetch(PFX+'/search.json').then(r=>r.json()).then(d=>index=d);
+ function renderSearch(){
+   const q=input.value.trim().toLowerCase();
+   if(!q){closeSearch();return}
+   getIndex().then(data=>{
+     if(input.value.trim().toLowerCase()!==q)return;
+     const words=q.split(/\s+/);
+     const found=data.filter(x=>words.every(w=>(x[0]+' '+x[1]).toLowerCase().includes(w))).slice(0,8);
+     results.innerHTML=found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
+       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(input.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>';
+     active=-1;results.hidden=false;input.setAttribute('aria-expanded','true');
+   }).catch(()=>{results.innerHTML='<p>Search is unavailable. Press Enter to search benchmarks.</p>';results.hidden=false});
+ }
+ if(input){
+   input.addEventListener('input',renderSearch);
+   input.addEventListener('focus',()=>{getIndex().catch(()=>{});if(input.value.trim())renderSearch()});
+   input.addEventListener('keydown',e=>{
+     const links=[...results.querySelectorAll('a')];
+     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+       e.preventDefault();if(!links.length)return;
+       active=(active+(e.key==='ArrowDown'?1:-1)+links.length)%links.length;
+       links.forEach((a,i)=>a.classList.toggle('active',i===active));links[active].scrollIntoView({block:'nearest'});
+     }else if(e.key==='Enter'&&active>=0&&!results.hidden){e.preventDefault();links[active].click()}
+     else if(e.key==='Escape'){closeSearch();input.blur()}
+   });
+   form.addEventListener('submit',e=>{
+     const q=input.value.trim().toLowerCase();if(!q){e.preventDefault();return}
+     if(index){
+       const exact=index.find(x=>x[0].toLowerCase()===q);
+       const cities=location.pathname;
+       // Submit exact matches directly; otherwise keep the relevant search behaviour.
+       if(exact){e.preventDefault();location.href=PFX+exact[2];return}
+     }
+     e.preventDefault();
+     const model=index&&index.some(x=>x[1]==='Model & specs'&&x[0].toLowerCase().includes(q));
+     location.href=PFX+(model?'/models/?q=':'/benchmarks/?k=brand&q=')+encodeURIComponent(input.value.trim());
+   });
+   document.addEventListener('keydown',e=>{
+     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+       e.preventDefault();input.focus();
+     }
+   });
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.more[open]').forEach(d=>d.removeAttribute('open'));if(toggle)setMenu(false)}});
+});
