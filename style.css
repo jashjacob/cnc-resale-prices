@@ -469,3 +469,48 @@ footer.site b,footer.site a{color:#333}footer.site a:hover{color:#07803a}.foot-l
  .bench-home .small-btn{padding:8px 10px}
  .gauge-period{font-size:10px}
 }
+
+/* ---- machine-type icons ---- */
+nav.main a{padding-top:9px;padding-bottom:9px}
+nav.main a .machine-type-icon{width:19px;height:19px;flex:none}
+.sidebar{overflow-y:auto}
+.nav-label:nth-child(n+3){margin-top:22px}
+
+.type-page-heading{display:flex;align-items:center;gap:16px;margin:12px 0 16px}
+.type-page-heading h1{margin:0;min-width:0}
+.type-page-icon{display:grid;place-items:center;width:64px;height:64px;flex:none;border-radius:20px;background:var(--green-bg,#e3f5ea);color:var(--ink,#111)}
+.type-page-icon .machine-type-icon{width:40px;height:40px}
+
+.thumb .machine-type-icon{width:21px;height:21px}
+.pop-icon .machine-type-icon{width:21px;height:21px}
+.dark-tile .pop-icon .machine-type-icon{width:34px;height:34px}
+.model h3>.model-icon{width:34px;height:34px;padding:6px;box-sizing:border-box}
+.model h3{padding-left:43px}
+
+.type-pills button{display:inline-flex;align-items:center;gap:7px}
+.type-pills button .machine-type-icon{width:20px;height:20px}
+#model-type-pills::before,#bench-type-pills::before{content:none}
+#model-type-pills,#bench-type-pills{margin:4px 0 14px}
+.chips a{gap:7px}
+.chips a .machine-type-icon{width:18px;height:18px;flex:none}
+
+.model-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:220px;margin:20px 0;padding:24px;border:1px solid var(--line,#e8e8e3);border-radius:24px;background:radial-gradient(ellipse at 0% 0%,#ffe5d9 0,transparent 42%),radial-gradient(ellipse at 100% 0%,#c5dfd4 0,transparent 45%),#fafaf7;color:var(--ink,#111)}
+.model-visual .machine-illustration{width:144px;height:144px}
+.model-visual img{max-width:100%;height:auto;object-fit:contain}
+.model-visual-caption{font-size:12px;color:var(--muted,#777);text-align:center}
+
+.plabel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.plabel .chart-type-icon{width:20px;height:20px}
+.pchart .pc-plot{height:334px}
+.pchart .pc-grid,.pchart .pc-cols{bottom:78px}
+
+@media(max-width:600px){
+ .type-page-icon{width:48px;height:48px;border-radius:14px}
+ .type-page-icon .machine-type-icon{width:30px;height:30px}
+ .pchart .pc-plot{height:300px}
+ .pchart .pc-grid,.pchart .pc-cols{bottom:88px}
+ .plabel .chart-type-icon{width:18px;height:18px}
+ .model-visual{min-height:180px;padding:18px}
+ .model-visual .machine-illustration{width:120px;height:120px}
+}
+

@@ -8,24 +8,55 @@ const h='<div class="range" title="Low '+L(s.lo)+' · Median '+L(s.med)+' · Hig
 return labels?'<div class="range-wrap"><span class="lo">'+L(s.lo)+'</span>'+h+'<span class="hi">'+L(s.hi)+'</span></div>':h}
 const tags=(c)=>(c&&c.length)?c.map(x=>'<span class="tag">'+E(x)+'</span>').join(''):'<span class="muted small">—</span>';
 const opt=(sel,v,t)=>sel.add(new Option(t??v,v));
+function machineSvg(t){
+  const el=document.getElementById('machine-icons');
+  if(!el) return '';
+  if(!el._icons) el._icons=JSON.parse(el.textContent);
+  return el._icons[t]||'';
+}
+function mountTypeFilter(containerId,selectId){
+  const box=$(containerId),sel=$(selectId);
+  if(!box||!sel) return;
+  const values=['',...Array.from(sel.options).map(o=>o.value).filter(Boolean)];
+  const sync=()=>box.querySelectorAll('button').forEach(b=>{
+    const on=b.dataset.type===sel.value;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+  });
+  values.forEach(t=>{
+    const b=document.createElement('button');
+    b.type='button';b.dataset.type=t;
+    b.innerHTML=machineSvg(t)+'<span>'+E(t||'All types')+'</span>';
+    b.addEventListener('click',()=>{
+      sel.value=t;
+      sel.dispatchEvent(new Event('input',{bubbles:true}));
+      sync();
+    });
+    box.appendChild(b);
+  });
+  sel.addEventListener('input',sync);
+  sel.addEventListener('change',sync);
+  sync();
+}
 async function initBench(){await load();Object.keys(D.types).forEach(t=>opt($('bt'),t));
 const run=()=>{const k=$('bk').value,t=$('bt').value,q=$('bq').value.trim().toLowerCase(),show=$('bs').value==='show';
 let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase().includes(q)));
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
-$('bb').innerHTML=rs.map(r=>'<tr><td>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr><td colspan="7" class="muted">No benchmark groups match.</td></tr>'};
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr><td colspan="7" class="muted">No benchmark groups match.</td></tr>'};
 ['bk','bt','bq','bs'].forEach(i=>$(i).oninput=run);
 const applyParams=()=>{const p=new URLSearchParams(location.search);
 if(p.has('k')&&[...$('bk').options].some(o=>o.value===p.get('k')))$('bk').value=p.get('k');
 if(p.has('t')&&D.types[p.get('t')])$('bt').value=p.get('t');
 if(p.has('q'))$('bq').value=p.get('q');};
-applyParams();run()}
+applyParams();run();mountTypeFilter('bench-type-pills','bt')}
 function initModels(){const cards=[...document.querySelectorAll('#mg .model')];const ts=[...new Set(cards.map(c=>c.dataset.type))],bs=[...new Set(cards.map(c=>c.dataset.brand))].sort();
 ts.forEach(t=>opt($('mt'),t));bs.forEach(b=>opt($('mb'),b));
 const run=()=>{const t=$('mt').value,b=$('mb').value,q=$('mq').value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!t||c.dataset.type===t)&&(!b||c.dataset.brand===b)&&(!q||c.dataset.q.includes(q));c.hidden=!ok;if(ok)n++});$('mcnt').textContent=n+' model'+(n===1?'':'s')};
 ['mt','mb','mq'].forEach(i=>$(i).oninput=run);
-$('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}}
+$('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}
+mountTypeFilter('model-type-pills','mt')}
 async function initWorth(){await load();const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
 const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b+(d.brands[b].n<D.min_n?' (limited data)':'')));
 $('wr').length=1;Object.keys(d.regions).sort().forEach(r=>opt($('wr'),'r:'+r,r));Object.keys(d.cities).sort().forEach(c=>opt($('wr'),'c:'+c,c+' (city)'));};
@@ -42,7 +73,7 @@ const pick=(t,b,y,rg)=>{const d=T[t],notes=[];let base=d.all,baseLab='all used '
 const run=()=>{const t=$('wt').value,b=$('wb').value.replace(/^b:/,''),y=$('wy').value,rg=$('wr').value;const p=pick(t,b,y,rg);
 $('wres').innerHTML=renderWorth(p);
 document.querySelectorAll('#type-pills button').forEach(x=>{const on=x.dataset.type===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})};
-$('wt').value=Object.keys(T)[0];fill();$('wt').onchange=()=>{fill();run()};['wb','wy','wr'].forEach(i=>$(i).onchange=run);Object.keys(T).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.type=t;b.textContent=t;$('type-pills').appendChild(b);b.onclick=()=>{$('wt').value=t;fill();run()}});
+$('wt').value=Object.keys(T)[0];fill();$('wt').onchange=()=>{fill();run()};['wb','wy','wr'].forEach(i=>$(i).onchange=run);Object.keys(T).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.type=t;b.innerHTML=machineSvg(t)+'<span>'+E(t)+'</span>';$('type-pills').appendChild(b);b.onclick=()=>{$('wt').value=t;fill();run()}});
 $('worth-reset').onclick=()=>{$('wt').value=Object.keys(T)[0];fill();$('wy').value='';run()};
 run()}
 
