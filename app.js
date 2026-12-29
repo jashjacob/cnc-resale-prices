@@ -109,6 +109,7 @@ function renderWorth(p){
  +'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Low to high asking range"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>'
  +'<div class="result-meta"><span>Based on <b>'+s.n+'</b> similar used machines</span>'+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'<span class="pill green">Indicative benchmark</span>')+'</div>'
  +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
+ +'<div class="retrofit-cta"><span>Already own one?</span> <a href="'+PFX+'/retrofit/">Retrofit or overhaul its control instead →</a></div>'
  +'<p class="note">Asking prices, usually excl. GST. Condition, hours, control and accessories affect the value.</p></div>';
 }
 
@@ -211,3 +212,265 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.more[open]').forEach(d=>d.removeAttribute('open'));if(toggle)setMenu(false)}});
 });
+
+// ---------------- Custom Submit & Newsletter Forms ----------------
+(function(){
+  const PAGE_LOADED_AT = Date.now();
+  const MIN_MS = 3000;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  async function postToEndpoint(endpoint, payload){
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    let data = null;
+    try { data = await res.json(); } catch(_) {}
+    if (!res.ok || (data && data.ok === false)) {
+      throw new Error((data && data.error) || 'Could not save your submission. Please try again.');
+    }
+    return data || { ok: true };
+  }
+
+  function initSubmitForm(){
+    const form = document.getElementById('submit-machine-form');
+    if (!form) return;
+    const pills = document.getElementById('sm-type-pills');
+    const typeInput = document.getElementById('sm-type');
+    const alertBox = document.getElementById('sm-alert');
+    const submitBtn = document.getElementById('sm-submit-btn');
+    const successBox = document.getElementById('submit-success');
+    const resetBtn = document.getElementById('sm-reset-btn');
+    const soldWrap = document.getElementById('sm-sold-wrap');
+
+    const setErr = (key, msg) => {
+      const el = form.querySelector('[data-err="'+key+'"]');
+      if (el) el.textContent = msg || '';
+    };
+    const clearErrs = () => {
+      form.querySelectorAll('.field-err').forEach(el => el.textContent = '');
+      form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+      if (alertBox) { alertBox.hidden = true; alertBox.textContent = ''; alertBox.className = 'form-alert'; }
+    };
+    const showAlert = (msg, kind) => {
+      if (!alertBox) return;
+      alertBox.textContent = msg;
+      alertBox.className = 'form-alert ' + (kind || 'err');
+      alertBox.hidden = false;
+    };
+
+    if (pills && typeInput) {
+      pills.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          typeInput.value = btn.dataset.type || '';
+          pills.querySelectorAll('button').forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          pills.classList.remove('invalid');
+          setErr('type', '');
+        });
+      });
+    }
+
+    const syncSold = () => {
+      const kind = (form.querySelector('input[name="price_kind"]:checked') || {}).value;
+      if (soldWrap) soldWrap.classList.toggle('highlight', kind === 'Sold');
+    };
+    form.querySelectorAll('input[name="price_kind"]').forEach(r => r.addEventListener('change', syncSold));
+    syncSold();
+
+    form.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        el.classList.remove('invalid');
+        if (el.name) setErr(el.name, '');
+        if (el.name === 'phone' || el.name === 'email') setErr('contact', '');
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        if (typeInput) typeInput.value = '';
+        if (pills) pills.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+        clearErrs();
+        syncSold();
+        if (successBox) successBox.hidden = true;
+        form.hidden = false;
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrs();
+
+      const hp = (form.querySelector('input[name="website"]') || {}).value || '';
+      if (hp.trim()) {
+        form.hidden = true;
+        if (successBox) successBox.hidden = false;
+        return;
+      }
+
+      if (Date.now() - PAGE_LOADED_AT < MIN_MS) {
+        showAlert('Please take a moment to check your details before submitting.', 'err');
+        return;
+      }
+
+      const fd = new FormData(form);
+      const val = (k) => String(fd.get(k) || '').trim();
+      const type = val('type');
+      const brand = val('brand');
+      const model = val('model');
+      const year = val('year');
+      const priceStr = val('price_lakh');
+      const priceNum = Number(priceStr);
+      const phone = val('phone');
+      const email = val('email');
+
+      let bad = false;
+      if (!type) {
+        setErr('type', 'Select a machine type.');
+        if (pills) pills.classList.add('invalid');
+        bad = true;
+      }
+      if (!brand) {
+        setErr('brand', 'Enter the machine brand.');
+        form.querySelector('#sm-brand').classList.add('invalid');
+        bad = true;
+      }
+      if (!model) {
+        setErr('model', 'Enter the machine model.');
+        form.querySelector('#sm-model').classList.add('invalid');
+        bad = true;
+      }
+      if (year && (Number(year) < 1950 || Number(year) > 2026)) {
+        setErr('year', 'Enter a valid year (1950–2026).');
+        form.querySelector('#sm-year').classList.add('invalid');
+        bad = true;
+      }
+      if (!priceStr || isNaN(priceNum) || priceNum <= 0 || priceNum > 10000) {
+        setErr('price_lakh', 'Enter a valid price in ₹ lakh (e.g. 18.5).');
+        form.querySelector('#sm-price').classList.add('invalid');
+        bad = true;
+      }
+      if (!phone && !email) {
+        setErr('contact', 'Enter a phone/WhatsApp number or an email address.');
+        form.querySelector('#sm-phone').classList.add('invalid');
+        form.querySelector('#sm-email').classList.add('invalid');
+        bad = true;
+      }
+      if (email && !EMAIL_RE.test(email)) {
+        setErr('email', 'Enter a valid email address.');
+        form.querySelector('#sm-email').classList.add('invalid');
+        bad = true;
+      }
+      if (bad) {
+        showAlert('Please fix the highlighted fields above.', 'err');
+        const first = form.querySelector('.invalid');
+        if (first && first.focus) first.focus();
+        return;
+      }
+
+      const endpoint = (form.dataset.endpoint || '').trim();
+      if (!endpoint) {
+        showAlert('Online submissions are being connected — please try again shortly.', 'err');
+        return;
+      }
+
+      const origText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
+      try {
+        await postToEndpoint(endpoint, {
+          form: 'machine',
+          website: '',
+          type,
+          brand,
+          model,
+          year,
+          control: val('control'),
+          location: val('location'),
+          condition: val('condition'),
+          price_lakh: priceNum,
+          price_kind: val('price_kind') || 'Asking',
+          sold_date: val('sold_date'),
+          notes: val('notes'),
+          name: val('name'),
+          phone,
+          email,
+          dealer: form.querySelector('#sm-dealer').checked,
+          consent: form.querySelector('#sm-consent').checked,
+          page_url: location.href,
+        });
+        form.hidden = true;
+        if (successBox) {
+          successBox.hidden = false;
+          successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } catch (err) {
+        showAlert(err && err.message ? err.message : 'Something went wrong while sending. Please try again.', 'err');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
+    });
+  }
+
+  function initNewsForms(){
+    document.querySelectorAll('.news-form').forEach(form => {
+      const msg = form.parentElement ? form.parentElement.querySelector('.msg') : null;
+      const btn = form.querySelector('button[type="submit"]');
+      const emailEl = form.querySelector('input[name="email"]');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (msg) { msg.textContent = ''; msg.className = 'msg'; }
+        const hp = (form.querySelector('input[name="website"]') || {}).value || '';
+        if (hp.trim()) {
+          if (msg) { msg.textContent = "Thanks — you're subscribed for the next monthly benchmark update."; msg.className = 'msg ok'; }
+          form.reset();
+          return;
+        }
+        if (Date.now() - PAGE_LOADED_AT < MIN_MS) {
+          if (msg) { msg.textContent = 'Please wait a moment and try again.'; msg.className = 'msg err'; }
+          return;
+        }
+        const email = emailEl ? emailEl.value.trim() : '';
+        if (!EMAIL_RE.test(email)) {
+          if (msg) { msg.textContent = 'Please enter a valid email address.'; msg.className = 'msg err'; }
+          if (emailEl) emailEl.focus();
+          return;
+        }
+        const endpoint = (form.dataset.endpoint || '').trim();
+        if (!endpoint) {
+          if (msg) { msg.textContent = 'Newsletter signup is being connected — please try again shortly.'; msg.className = 'msg err'; }
+          return;
+        }
+        const origText = btn ? btn.textContent : 'Subscribe';
+        if (btn) { btn.disabled = true; btn.textContent = 'Subscribing…'; }
+        try {
+          await postToEndpoint(endpoint, {
+            form: 'newsletter',
+            website: '',
+            email,
+            page_url: location.href,
+          });
+          form.reset();
+          if (msg) { msg.textContent = "Thanks — you're subscribed for the next monthly benchmark update."; msg.className = 'msg ok'; }
+        } catch (err) {
+          if (msg) { msg.textContent = (err && err.message) || 'Could not subscribe right now. Please try again.'; msg.className = 'msg err'; }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = origText; }
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initSubmitForm();
+    initNewsForms();
+  });
+})();
