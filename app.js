@@ -243,6 +243,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const successBox = document.getElementById('submit-success');
     const resetBtn = document.getElementById('sm-reset-btn');
     const soldWrap = document.getElementById('sm-sold-wrap');
+    const moreBox = document.getElementById('sm-more');
 
     const setErr = (key, msg) => {
       const el = form.querySelector('[data-err="'+key+'"]');
@@ -286,7 +287,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       el.addEventListener('input', () => {
         el.classList.remove('invalid');
         if (el.name) setErr(el.name, '');
-        if (el.name === 'phone' || el.name === 'email') setErr('contact', '');
+        if (el.name === 'phone') setErr('contact', '');
       });
     });
 
@@ -297,6 +298,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         if (pills) pills.querySelectorAll('button').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
         clearErrs();
         syncSold();
+        if (moreBox) moreBox.open = false;
         if (successBox) successBox.hidden = true;
         form.hidden = false;
         form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -322,8 +324,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       const fd = new FormData(form);
       const val = (k) => String(fd.get(k) || '').trim();
       const type = val('type');
-      const brand = val('brand');
-      const model = val('model');
+      const brandModel = val('brand_model').replace(/\s+/g, ' ');
+      const bmParts = brandModel.split(' ');
+      const brand = bmParts[0] || '';
+      const model = bmParts.slice(1).join(' ');
       const year = val('year');
       const priceStr = val('price_lakh');
       const priceNum = Number(priceStr);
@@ -336,14 +340,9 @@ document.addEventListener('DOMContentLoaded',()=>{
         if (pills) pills.classList.add('invalid');
         bad = true;
       }
-      if (!brand) {
-        setErr('brand', 'Enter the machine brand.');
-        form.querySelector('#sm-brand').classList.add('invalid');
-        bad = true;
-      }
-      if (!model) {
-        setErr('model', 'Enter the machine model.');
-        form.querySelector('#sm-model').classList.add('invalid');
+      if (!brandModel) {
+        setErr('brand_model', 'Enter the brand and model.');
+        form.querySelector('#sm-brand-model').classList.add('invalid');
         bad = true;
       }
       if (year && (Number(year) < 1950 || Number(year) > 2026)) {
@@ -356,15 +355,19 @@ document.addEventListener('DOMContentLoaded',()=>{
         form.querySelector('#sm-price').classList.add('invalid');
         bad = true;
       }
-      if (!phone && !email) {
-        setErr('contact', 'Enter a phone/WhatsApp number or an email address.');
+      if (!phone) {
+        setErr('contact', 'Enter your phone/WhatsApp number.');
         form.querySelector('#sm-phone').classList.add('invalid');
-        form.querySelector('#sm-email').classList.add('invalid');
+        bad = true;
+      } else if (phone.replace(/\D/g, '').length < 7) {
+        setErr('contact', 'Enter a valid phone/WhatsApp number.');
+        form.querySelector('#sm-phone').classList.add('invalid');
         bad = true;
       }
       if (email && !EMAIL_RE.test(email)) {
         setErr('email', 'Enter a valid email address.');
         form.querySelector('#sm-email').classList.add('invalid');
+        if (moreBox) moreBox.open = true;
         bad = true;
       }
       if (bad) {
@@ -403,7 +406,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           phone,
           email,
           dealer: form.querySelector('#sm-dealer').checked,
-          consent: form.querySelector('#sm-consent').checked,
+          consent: true,
           page_url: location.href,
         });
         form.hidden = true;
