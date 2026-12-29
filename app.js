@@ -1,7 +1,7 @@
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>'₹'+(+(p/1e5).toFixed(2))+' L';
-const PFX=(()=>{const sc=document.querySelector('script[src$="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js$/,'').replace(/\/$/,''):''})();
+const PFX=(()=>{const sc=document.querySelector('script[src*="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js(\?.*)?$/,'').replace(/\/$/,''):''})();
 let D=null; const load=()=>fetch(PFX+'/bench.json').then(r=>r.json()).then(d=>D=d);
 function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100,m=(s.med-lo)/span*100;
 const h='<div class="range" title="Low '+L(s.lo)+' · Median '+L(s.med)+' · High '+L(s.hi)+'"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
