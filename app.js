@@ -2,7 +2,65 @@ const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>'₹'+(+(p/1e5).toFixed(2))+' L';
 const PFX=(()=>{const sc=document.querySelector('script[src*="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js(\?.*)?$/,'').replace(/\/$/,''):''})();
-let D=null; const load=()=>fetch(PFX+'/bench.json').then(r=>r.json()).then(d=>D=d);
+let D=null;
+async function fetchJSON(url,validate){
+ const controller=new AbortController();
+ let timer;
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error('timeout'))},10000)});
+ try{
+  const request=(async()=>{
+   const res=await fetch(url,{signal:controller.signal});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const data=await res.json();
+   if(validate&&!validate(data))throw new Error('Invalid data');
+   return data;
+  })();
+  return await Promise.race([request,timeout]);
+ }finally{clearTimeout(timer)}
+}
+const load=()=>fetchJSON(PFX+'/bench.json',d=>d&&typeof d==='object'&&Array.isArray(d.bench)&&d.types&&typeof d.types==='object'&&Array.isArray(d.bands)&&(!d.bench.length||Array.isArray(d.scale))).then(d=>D=d);
+function loadingHTML(label='Loading price data…'){
+ return '<div class="data-loading" role="status"><span class="sr-only">'+E(label)+'</span><span class="sk-line" aria-hidden="true"></span><span class="sk-line" aria-hidden="true"></span><span class="sk-line" aria-hidden="true"></span></div>';
+}
+function stateHTML(text,action,label){
+ return '<div class="data-state" role="status"><p>'+E(text)+'</p><button type="button" class="btn ghost" data-state-action="'+action+'">'+E(label)+'</button></div>';
+}
+const emptyHTML=()=>stateHTML('No machines match these filters','reset','Reset filters');
+function clearFilterQuery(){
+ try{
+  const u=new URL(location.href);
+  ['k','t','q'].forEach(k=>u.searchParams.delete(k));
+  history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+ }catch(_){}
+}
+function mountDataPage(target,init,controls){
+ return async function start(){
+  const el=$(target);
+  if(!el||el.dataset.loading==='1')return;
+  el.dataset.loading='1';
+  const show=html=>{el.innerHTML=target==='bb'?'<tr class="data-state-row"><td colspan="7">'+html+'</td></tr>':html};
+  const setDisabled=v=>controls.forEach(id=>{if($(id))$(id).disabled=v});
+  el.setAttribute('aria-busy','true');setDisabled(true);
+  show(loadingHTML());
+  try{
+   await load();
+   if((target==='bb'&&!D.bench.length)||(target==='wres'&&!Object.keys(D.types).length)){
+    show(target==='bb'?emptyHTML():stateHTML('No estimate is available right now','retry','Retry'));
+    el.querySelector('[data-state-action]').onclick=start;
+    return;
+   }
+   setDisabled(false);
+   await init();
+  }catch(_){
+   setDisabled(true);
+   show(stateHTML(target==='bb'?'Couldn’t load the price benchmarks.':'Couldn’t load the estimate.','retry','Retry'));
+   el.querySelector('[data-state-action]').onclick=start;
+  }finally{
+   el.dataset.loading='';
+   el.setAttribute('aria-busy','false');
+  }
+ };
+}
 function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100,m=(s.med-lo)/span*100;
 const h='<div class="range" title="Low '+L(s.lo)+' · Median '+L(s.med)+' · High '+L(s.hi)+'"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
 return labels?'<div class="range-wrap"><span class="lo">'+L(s.lo)+'</span>'+h+'<span class="hi">'+L(s.hi)+'</span></div>':h}
@@ -38,13 +96,20 @@ function mountTypeFilter(containerId,selectId){
   sel.addEventListener('change',sync);
   sync();
 }
-async function initBench(){await load();Object.keys(D.types).forEach(t=>opt($('bt'),t));
+async function renderBenchPage(){Object.keys(D.types).forEach(t=>opt($('bt'),t));
 const run=()=>{const k=$('bk').value,t=$('bt').value,q=$('bq').value.trim().toLowerCase(),show=$('bs').value==='show';
 let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase().includes(q)));
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
-$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr><td colspan="7" class="muted">No benchmark groups match.</td></tr>'};
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="7">'+emptyHTML()+'</td></tr>';
+const reset=$('bb').querySelector('[data-state-action="reset"]');
+if(reset)reset.onclick=()=>{
+ $('bk').value='brand';$('bt').value='';$('bq').value='';$('bs').value='hide';
+ clearFilterQuery();
+ $('bt').dispatchEvent(new Event('input',{bubbles:true}));
+ $('bq').focus({preventScroll:true});
+};};
 ['bk','bt','bq','bs'].forEach(i=>$(i).oninput=run);
 const applyParams=()=>{const p=new URLSearchParams(location.search);
 if(p.has('k')&&[...$('bk').options].some(o=>o.value===p.get('k')))$('bk').value=p.get('k');
@@ -53,11 +118,20 @@ if(p.has('q'))$('bq').value=p.get('q');};
 applyParams();run();mountTypeFilter('bench-type-pills','bt')}
 function initModels(){const cards=[...document.querySelectorAll('#mg .model')];const ts=[...new Set(cards.map(c=>c.dataset.type))],bs=[...new Set(cards.map(c=>c.dataset.brand))].sort();
 ts.forEach(t=>opt($('mt'),t));bs.forEach(b=>opt($('mb'),b));
-const run=()=>{const t=$('mt').value,b=$('mb').value,q=$('mq').value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!t||c.dataset.type===t)&&(!b||c.dataset.brand===b)&&(!q||c.dataset.q.includes(q));c.hidden=!ok;if(ok)n++});$('mcnt').textContent=n+' model'+(n===1?'':'s')};
+const run=()=>{const t=$('mt').value,b=$('mb').value,q=$('mq').value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!t||c.dataset.type===t)&&(!b||c.dataset.brand===b)&&(!q||c.dataset.q.includes(q));c.hidden=!ok;if(ok)n++});$('mcnt').textContent=n+' model'+(n===1?'':'s');
+let empty=$('mg-empty');
+if(!empty){empty=document.createElement('div');empty.id='mg-empty';$('mg').insertAdjacentElement('afterend',empty)}
+empty.hidden=n!==0;$('mg').hidden=n===0;
+empty.innerHTML=n?'':emptyHTML();
+if(!n)empty.querySelector('button').onclick=()=>{
+ $('mt').value='';$('mb').value='';$('mq').value='';clearFilterQuery();
+ $('mt').dispatchEvent(new Event('input',{bubbles:true}));
+ $('mq').focus({preventScroll:true});
+};};
 ['mt','mb','mq'].forEach(i=>$(i).oninput=run);
 $('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}
 mountTypeFilter('model-type-pills','mt')}
-async function initWorth(){await load();const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
+async function renderWorthPage(){const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
 const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b+(d.brands[b].n<D.min_n?' (limited data)':'')));
 $('wr').length=1;Object.keys(d.regions).sort().forEach(r=>opt($('wr'),'r:'+r,r));Object.keys(d.cities).sort().forEach(c=>opt($('wr'),'c:'+c,c+' (city)'));};
 const bandLab=(y)=>(D.bands.find(x=>x[0]===y)||[])[1];
@@ -70,12 +144,16 @@ const pick=(t,b,y,rg)=>{const d=T[t],notes=[];let base=d.all,baseLab='all used '
   if(b&&base!==d.all){rs=kind==='r'?(d.brand_region[b]||{})[name]:null} else rs=(kind==='r'?d.regions:d.cities)[name];
   if(rs&&rs.n>=D.min_n&&!(y&&s!==base)){s=rs;lab=baseLab+', '+name} else notes.push('Not enough data for '+name+' within this selection, so the wider benchmark is shown.');}
  return {s,lab,notes}};
+const resetWorth=()=>{$('wt').value=Object.keys(T)[0];fill();$('wy').value='';run()};
 const run=()=>{const t=$('wt').value,b=$('wb').value.replace(/^b:/,''),y=$('wy').value,rg=$('wr').value;const p=pick(t,b,y,rg);
-$('wres').innerHTML=renderWorth(p);
+if(p.s){$('wres').innerHTML=renderWorth(p)}else{$('wres').innerHTML=emptyHTML();$('wres').querySelector('button').onclick=resetWorth;}
 document.querySelectorAll('#type-pills button').forEach(x=>{const on=x.dataset.type===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})};
 $('wt').value=Object.keys(T)[0];fill();$('wt').onchange=()=>{fill();run()};['wb','wy','wr'].forEach(i=>$(i).onchange=run);Object.keys(T).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.type=t;b.innerHTML=machineSvg(t)+'<span>'+E(t)+'</span>';$('type-pills').appendChild(b);b.onclick=()=>{$('wt').value=t;fill();run()}});
-$('worth-reset').onclick=()=>{$('wt').value=Object.keys(T)[0];fill();$('wy').value='';run()};
+$('worth-reset').onclick=resetWorth;
 run()}
+
+const initBench=mountDataPage('bb',renderBenchPage,['bk','bt','bq','bs']);
+const initWorth=mountDataPage('wres',renderWorthPage,['wt','wb','wy','wr','worth-reset']);
 
 // Shared dashboard interactions
 const PARAMS=new URLSearchParams(location.search);
@@ -122,7 +200,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('click',e=>{
    document.querySelectorAll('.more[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')});
    if(sidebar&&!sidebar.contains(e.target))setMenu(false);
-   if(!e.target.closest('.search'))closeSearch();
+   if(!e.composedPath().some(n=>n instanceof Element&&n.classList.contains('search')))closeSearch();
  });
  const syncNav=()=>{
    if(location.pathname.replace(/\/$/,'')===PFX && location.hash==='#movement'){
@@ -134,7 +212,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  const hf=$('home-filter');
  if(hf)hf.addEventListener('change',()=>{
    const v=hf.value;
-   document.querySelectorAll('#home-bench tr').forEach(tr=>{tr.hidden=!!v&&(v.startsWith('g:')?tr.dataset.group!==v.slice(2):tr.dataset.type!==v.slice(2))});
+   const apply=()=>{
+    const v=hf.value;let n=0;
+    document.querySelectorAll('#home-bench tr').forEach(tr=>{tr.hidden=!!v&&(v.startsWith('g:')?tr.dataset.group!==v.slice(2):tr.dataset.type!==v.slice(2));if(!tr.hidden)n++});
+    let empty=$('home-empty');
+    if(!empty){empty=document.createElement('div');empty.id='home-empty';const tw=$('home-bench').closest('.tw');tw.insertAdjacentElement('afterend',empty)}
+    empty.hidden=n!==0;$('home-bench').closest('.tw').hidden=n===0;
+    empty.innerHTML=n?'':emptyHTML();
+    if(!n)empty.querySelector('button').onclick=()=>{hf.value='';apply();hf.focus({preventScroll:true})};
+   };
+   apply();
  });
 
  document.querySelectorAll('.pchart').forEach(chart=>{
@@ -165,24 +252,46 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(bb){labelTables();new MutationObserver(()=>labelTables()).observe(bb,{childList:true});}
 
  const input=$('gs'),results=$('gs-results'),form=$('global-search');
- let index=null,active=-1;
- function closeSearch(){if(results){results.hidden=true;input.setAttribute('aria-expanded','false');active=-1}}
- const getIndex=()=>index?Promise.resolve(index):fetch(PFX+'/search.json').then(r=>r.json()).then(d=>index=d);
+ let index=null,active=-1,indexPromise=null,searchVersion=0;
+ function closeSearch(){if(results){results.hidden=true;input.setAttribute('aria-expanded','false');active=-1;searchVersion++}}
+ const getIndex=()=>{
+   if(index)return Promise.resolve(index);
+   if(!indexPromise)indexPromise=fetchJSON(PFX+'/search.json',Array.isArray).then(d=>index=d).finally(()=>{indexPromise=null});
+   return indexPromise;
+ };
+ function wireSearchState(box,inp,render){
+   const action=box.querySelector('[data-state-action]');
+   if(!action)return;
+   action.onclick=()=>{
+     if(action.dataset.stateAction==='reset'){inp.value='';render();inp.focus()}
+     else{render();inp.focus({preventScroll:true})}
+   };
+ }
+ function showSearchState(box,inp,html,render){
+   box.innerHTML=html;box.hidden=false;inp.setAttribute('aria-expanded','true');
+   wireSearchState(box,inp,render);
+ }
  function renderSearch(){
    const q=input.value.trim().toLowerCase();
    if(!q){closeSearch();return}
+   const version=++searchVersion;
+   if(!index)showSearchState(results,input,loadingHTML('Searching…'),renderSearch);
    getIndex().then(data=>{
-     if(input.value.trim().toLowerCase()!==q)return;
+     if(version!==searchVersion||input.value.trim().toLowerCase()!==q)return;
      const words=q.split(/\s+/);
      const found=data.filter(x=>words.every(w=>(x[0]+' '+x[1]).toLowerCase().includes(w))).slice(0,8);
-     results.innerHTML=found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
-       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(input.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>';
-     active=-1;results.hidden=false;input.setAttribute('aria-expanded','true');
-   }).catch(()=>{results.innerHTML='<p>Search is unavailable. Press Enter to search benchmarks.</p>';results.hidden=false});
+     showSearchState(results,input,found.length?found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
+       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(input.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>'
+       :stateHTML('No machines match these filters','reset','Reset filters'),renderSearch);
+     active=-1;
+   }).catch(()=>{
+     if(version!==searchVersion)return;
+     showSearchState(results,input,stateHTML('Couldn’t load search results.','retry','Retry'),renderSearch);
+   });
  }
  if(input){
    input.addEventListener('input',renderSearch);
-   input.addEventListener('focus',()=>{getIndex().catch(()=>{});if(input.value.trim())renderSearch()});
+   input.addEventListener('focus',()=>{if(input.value.trim())renderSearch();else getIndex().catch(()=>{})});
    input.addEventListener('keydown',e=>{
      const links=[...results.querySelectorAll('a')];
      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
@@ -196,8 +305,6 @@ document.addEventListener('DOMContentLoaded',()=>{
      const q=input.value.trim().toLowerCase();if(!q){e.preventDefault();return}
      if(index){
        const exact=index.find(x=>x[0].toLowerCase()===q);
-       const cities=location.pathname;
-       // Submit exact matches directly; otherwise keep the relevant search behaviour.
        if(exact){e.preventDefault();location.href=PFX+exact[2];return}
      }
      e.preventDefault();
@@ -235,18 +342,26 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(mobInput){mobInput.focus();if(mobInput.value.trim())renderMobSearch()}
    getIndex().catch(()=>{});
  };
+ let mobVersion=0;
  function renderMobSearch(){
    if(!mobInput||!mobResults)return;
+   const version=++mobVersion;
    const q=mobInput.value.trim().toLowerCase();
    if(!q){mobResults.hidden=true;mobResults.innerHTML='';mobInput.setAttribute('aria-expanded','false');mobActive=-1;return}
+   if(!index)showSearchState(mobResults,mobInput,loadingHTML('Searching…'),renderMobSearch);
+   const stale=()=>version!==mobVersion||mobSearchOverlay.hidden||mobInput.value.trim().toLowerCase()!==q;
    getIndex().then(data=>{
-     if(mobInput.value.trim().toLowerCase()!==q)return;
+     if(stale())return;
      const words=q.split(/\s+/);
      const found=data.filter(x=>words.every(w=>(x[0]+' '+x[1]).toLowerCase().includes(w))).slice(0,8);
-     mobResults.innerHTML=found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
-       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(mobInput.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>';
-     mobActive=-1;mobResults.hidden=false;mobInput.setAttribute('aria-expanded','true');
-   }).catch(()=>{mobResults.innerHTML='<p>Search is unavailable. Press Enter to search benchmarks.</p>';mobResults.hidden=false});
+     showSearchState(mobResults,mobInput,found.length?found.map(x=>'<a href="'+E(PFX+x[2])+'"><span>'+E(x[0])+'</span><small>'+E(x[1])+'</small></a>').join('')
+       +'<a href="'+E(PFX+'/benchmarks/?k=brand&q='+encodeURIComponent(mobInput.value.trim()))+'"><span>Search brand benchmarks</span><small>View results →</small></a>'
+       :stateHTML('No machines match these filters','reset','Reset filters'),renderMobSearch);
+     mobActive=-1;
+   }).catch(()=>{
+     if(stale())return;
+     showSearchState(mobResults,mobInput,stateHTML('Couldn’t load search results.','retry','Retry'),renderMobSearch);
+   });
  }
  if(mobSearchBtn)mobSearchBtn.addEventListener('click',openMobSearch);
  if(mobSearchClose)mobSearchClose.addEventListener('click',closeMobSearch);
@@ -343,17 +458,39 @@ document.addEventListener('DOMContentLoaded',()=>{
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   async function postToEndpoint(endpoint, payload){
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-    });
-    let data = null;
-    try { data = await res.json(); } catch(_) {}
-    if (!res.ok || (data && data.ok === false)) {
-      throw new Error((data && data.error) || 'Could not save your submission. Please try again.');
-    }
-    return data || { ok: true };
+    const controller=new AbortController();
+    let timer,failure;
+    const saveError='Couldn’t save this right now. Please try again.';
+    try{
+      const request=(async()=>{
+        const res=await fetch(endpoint,{
+          method:'POST',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify(payload),
+          signal:controller.signal
+        });
+        if(!res.ok)throw new Error(saveError);
+        let data=null;
+        try{data=await res.json()}catch(_){}
+        if(data&&data.ok===false){
+          failure=typeof data.error==='string'&&data.error.length<160?data.error:saveError;
+          throw new Error(failure);
+        }
+        return data||{ok:true};
+      })();
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error(saveError))},15000)});
+      return await Promise.race([request,timeout]);
+    }catch(_){
+      throw new Error(failure||saveError);
+    }finally{clearTimeout(timer)}
+  }
+  function addFormRetry(box,form){
+    if(!box||!form)return;
+    const retry=document.createElement('button');
+    retry.type='button';retry.className='btn ghost retry-form';retry.textContent='Retry';
+    retry.addEventListener('click',()=>{retry.remove();form.requestSubmit()});
+    box.appendChild(document.createElement('br'));
+    box.appendChild(retry);
   }
 
   function initSubmitForm(){
@@ -539,6 +676,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
       } catch (err) {
         showAlert(err && err.message ? err.message : 'Something went wrong while sending. Please try again.', 'err');
+        addFormRetry(alertBox, form);
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = origText;
@@ -587,7 +725,8 @@ document.addEventListener('DOMContentLoaded',()=>{
           form.reset();
           if (msg) { msg.textContent = "Thanks — you're subscribed for the next monthly benchmark update."; msg.className = 'msg ok'; }
         } catch (err) {
-          if (msg) { msg.textContent = (err && err.message) || 'Could not subscribe right now. Please try again.'; msg.className = 'msg err'; }
+          if (msg) { msg.textContent = (err && err.message) || 'Could not subscribe right now. Please try again.'; msg.className = 'msg err';
+          addFormRetry(msg, form); }
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = origText; }
         }
