@@ -1,6 +1,6 @@
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const L=(p)=>p>=1e7?'₹'+(+(p/1e7).toFixed(2))+' Cr':'₹'+(+(p/1e5).toFixed(2))+' L';
+const L=(p)=>{if(p>=1e7)return '₹'+(+(p/1e7).toFixed(2))+' Cr';const h=Math.floor(p/50000+0.5);return h>=200?'₹1 Cr':'₹'+(h/2)+' L'};
 const PFX=(()=>{const sc=document.querySelector('script[src*="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js(\?.*)?$/,'').replace(/\/$/,''):''})();
 let D=null;
 async function fetchJSON(url,validate){
@@ -64,9 +64,9 @@ function mountDataPage(target,init,controls){
 const hasRange=(s)=>s.lo!=null&&s.hi!=null;
 const dash='<span class="muted">—</span>';
 function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const m=(s.med-lo)/span*100;
-if(!hasRange(s)){const h0='<div class="range" title="Median '+L(s.med)+' · '+s.n+' machines"><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';return labels?'<div class="range-wrap">'+h0+'</div>':h0}
+if(!hasRange(s)){const h0='<div class="range"><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';return labels?'<div class="range-wrap">'+h0+'</div>':h0}
 const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100;
-const h='<div class="range" title="Typical low '+L(s.lo)+' · Median '+L(s.med)+' · Typical high '+L(s.hi)+'"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
+const h='<div class="range"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
 return labels?'<div class="range-wrap"><span class="lo">'+L(s.lo)+'</span>'+h+'<span class="hi">'+L(s.hi)+'</span></div>':h}
 const tags=(c)=>(c&&c.length)?c.map(x=>'<span class="tag">'+E(x)+'</span>').join(''):'<span class="muted small">—</span>';
 const opt=(sel,v,t)=>sel.add(new Option(t??v,v));
@@ -179,20 +179,20 @@ function svgGaugeResult(s){
   const c=i===nearest?'#171719':'#079b43';
   paths+='<path d="M'+pt(126,a)+' A90 90 0 0 1 '+pt(126,b)+' L'+pt(91,b)+' A128 128 0 0 0 '+pt(91,a)+' Z" fill="'+c+'" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"/>';
  }
- return '<div class="gauge"><svg viewBox="0 0 300 158" role="img" aria-label="'+(hasRange(s)?'Median '+L(s.med)+' within the typical asking range '+L(s.lo)+' to '+L(s.hi):'Median asking price '+L(s.med))+'">'+paths+'</svg><div class="gauge-label"><b>'+L(s.med)+'</b><span>Median asking price</span></div></div>';
+ return '<div class="gauge"><svg viewBox="0 0 300 158" role="img" aria-label="'+(hasRange(s)?'Median '+L(s.med)+' within the typical asking range '+L(s.lo)+' to '+L(s.hi):'Median price '+L(s.med))+'">'+paths+'</svg><div class="gauge-label"><b>'+L(s.med)+'</b><span>Median</span></div></div>';
 }
 function renderWorth(p){
  const s=p.s;
  const lo=s.lo,hi=s.hi,hr=hasRange(s),pos=hr&&hi>lo?(s.med-lo)/(hi-lo)*100:50;
- return '<div class="result"><span class="eyebrow">Indicative asking-price band</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · January 2027</div>'
+ return '<div class="result"><span class="eyebrow">Estimated price range</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · January 2027</div>'
  +(p.notes.length?'<div style="margin-top:16px">'+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')+'</div>':'')
  +svgGaugeResult(s)
  +(hr?'<div class="result-legend"><i class="g"></i>Typical range (10th to 90th percentile)<i style="margin-left:8px"></i>Median position</div>':'')+'<div class="kpis">'+(hr?'<div class="kpi"><div class="l">Typical low</div><div class="v">'+L(s.lo)+'</div></div>':'')+'<div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div>'+(hr?'<div class="kpi"><div class="l">Typical high</div><div class="v">'+L(s.hi)+'</div></div>':'')+'</div>'
- +(hr?'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Typical asking range, 10th to 90th percentile"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>':'')
+ +(hr?'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Typical range, 10th to 90th percentile"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>':'')
  +'<div class="result-meta"><span>Based on <b>'+s.n+'</b> similar used machines</span>'+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'<span class="pill green">Indicative benchmark</span>')+'</div>'
  +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
  +'<div class="retrofit-cta"><span>Already own one?</span> <a href="'+PFX+'/retrofit/">Retrofit or overhaul its control instead →</a></div>'
- +'<p class="note">Asking prices are negotiable. Condition, hours, control and accessories affect the value.</p></div>';
+ +'</div>';
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
@@ -202,32 +202,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(toggle)toggle.addEventListener('click',()=>setMenu(!sidebar.classList.contains('open')));
  document.querySelectorAll('.sidebar nav a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
  document.addEventListener('click',e=>{
-   document.querySelectorAll('.more[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')});
    if(sidebar&&!sidebar.contains(e.target))setMenu(false);
    if(!e.composedPath().some(n=>n instanceof Element&&n.classList.contains('search')))closeSearch();
  });
- const syncNav=()=>{
-   if(location.pathname.replace(/\/$/,'')===PFX && location.hash==='#movement'){
-     document.querySelectorAll('.sidebar nav a').forEach(a=>{const on=a.getAttribute('href').endsWith('/#movement');a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-   }
- };
- syncNav();window.addEventListener('hashchange',syncNav);
-
- const hf=$('home-filter');
- if(hf)hf.addEventListener('change',()=>{
-   const v=hf.value;
-   const apply=()=>{
-    const v=hf.value;let n=0;
-    document.querySelectorAll('#home-bench tr').forEach(tr=>{tr.hidden=!!v&&(v.startsWith('g:')?tr.dataset.group!==v.slice(2):tr.dataset.type!==v.slice(2));if(!tr.hidden)n++});
-    let empty=$('home-empty');
-    if(!empty){empty=document.createElement('div');empty.id='home-empty';const tw=$('home-bench').closest('.tw');tw.insertAdjacentElement('afterend',empty)}
-    empty.hidden=n!==0;$('home-bench').closest('.tw').hidden=n===0;
-    empty.innerHTML=n?'':emptyHTML();
-    if(!n)empty.querySelector('button').onclick=()=>{hf.value='';apply();hf.focus({preventScroll:true})};
-   };
-   apply();
- });
-
  document.querySelectorAll('.pchart').forEach(chart=>{
    const cols=[...chart.querySelectorAll('.pcol')],initial=chart.querySelector('.pcol.selected')||cols[0];
    const tip=chart.querySelector('.pc-tip');
@@ -452,7 +429,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
  }
 
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.more[open]').forEach(d=>d.removeAttribute('open'));if(toggle)setMenu(false);closeMobSheet(true);closeMobSearch()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(toggle)setMenu(false);closeMobSheet(true);closeMobSearch()}});
 });
 
 // ---------------- Custom Submit & Newsletter Forms ----------------
