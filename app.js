@@ -180,7 +180,7 @@ function svgGaugeResult(s){
 function renderWorth(p){
  const s=p.s;
  const lo=s.lo,hi=s.hi,pos=hi>lo?(s.med-lo)/(hi-lo)*100:50;
- return '<div class="result"><span class="eyebrow">Indicative asking-price band</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · December 2026</div>'
+ return '<div class="result"><span class="eyebrow">Indicative asking-price band</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · January 2027</div>'
  +(p.notes.length?'<div style="margin-top:16px">'+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')+'</div>':'')
  +svgGaugeResult(s)
  +'<div class="result-legend"><i class="g"></i>Asking range<i style="margin-left:8px"></i>Median position</div><div class="kpis"><div class="kpi"><div class="l">Low</div><div class="v">'+L(s.lo)+'</div></div><div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div><div class="kpi"><div class="l">High</div><div class="v">'+L(s.hi)+'</div></div></div>'
@@ -605,8 +605,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         form.querySelector('#sm-brand-model').classList.add('invalid');
         bad = true;
       }
-      if (year && (Number(year) < 1950 || Number(year) > 2026)) {
-        setErr('year', 'Enter a valid year (1950–2026).');
+      if (year && (Number(year) < 1950 || Number(year) > 2027)) {
+        setErr('year', 'Enter a valid year (1950–2027).');
         form.querySelector('#sm-year').classList.add('invalid');
         bad = true;
       }
