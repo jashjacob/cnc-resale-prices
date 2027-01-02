@@ -1,0 +1,43 @@
+<svg color="#222222" class="machine-illustration model-art" data-model="pama-al-75" xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Line drawing of Pama AL 75 horizontal boring mill">
+  <rect x="18" y="88" width="17" height="34" rx="2" fill="#ffffff"/>
+  <path d="M23 96V114M28 96V114" fill="none" stroke-width="1.5"/>
+  <rect x="34" y="192" width="20" height="8" rx="1" fill="#f0f0ec"/>
+  <rect x="272" y="192" width="20" height="8" rx="1" fill="#f0f0ec"/>
+  <rect x="18" y="179" width="290" height="15" rx="2" fill="#f0f0ec"/>
+  <path d="M28 185H298" fill="none" stroke-width="1.5"/>
+  <path d="M32 179V25Q32 20 38 20H119Q125 20 125 25V179Z" fill="#f0f0ec"/>
+  <path d="M43 55V179M112 55V179" fill="none" stroke-width="1.5"/>
+  <rect x="51" y="137" width="53" height="31" rx="2" fill="#ffffff"/>
+  <path d="M60 146H85M60 152H85M60 158H85" fill="none" stroke-width="1.5"/>
+  <circle cx="96" cy="152" r="2" fill="#d9f3e2"/>
+  <rect x="22" y="20" width="132" height="35" rx="3" fill="#ffffff"/>
+  <path d="M69.45 36V27.27H72.86Q73.85 27.27 74.55 27.65Q75.25 28.03 75.61 28.69Q75.98 29.36 75.98 30.22Q75.98 31.08 75.61 31.74Q75.24 32.4 74.53 32.78Q73.82 33.15 72.82 33.15H70.63V31.71H72.53Q73.08 31.71 73.43 31.52Q73.79 31.33 73.96 30.99Q74.14 30.65 74.14 30.22Q74.14 29.77 73.96 29.44Q73.79 29.11 73.43 28.93Q73.08 28.74 72.53 28.74H71.24V36Z M77.32 36 80.31 27.27H82.65L85.71 36H83.72L82.33 31.79Q82.07 30.97 81.81 30Q81.55 29.03 81.26 27.89H81.65Q81.37 29.04 81.13 30.01Q80.89 30.99 80.65 31.79L79.3 36ZM79.19 33.97V32.57H83.85V33.97Z M87.39 36V27.27H90.13L91.55 31.28Q91.64 31.56 91.75 32Q91.86 32.45 91.98 32.97Q92.1 33.48 92.2 33.97Q92.3 34.45 92.37 34.81H92.02Q92.09 34.46 92.19 33.98Q92.29 33.49 92.41 32.98Q92.53 32.46 92.64 32.01Q92.76 31.56 92.84 31.28L94.24 27.27H96.99V36H95.2V31.88Q95.2 31.6 95.2 31.17Q95.21 30.75 95.23 30.25Q95.24 29.76 95.25 29.25Q95.27 28.75 95.27 28.31H95.38Q95.27 28.79 95.13 29.31Q95 29.83 94.86 30.32Q94.72 30.8 94.6 31.21Q94.48 31.62 94.39 31.88L92.94 36H91.44L89.97 31.88Q89.88 31.62 89.76 31.22Q89.64 30.81 89.5 30.33Q89.36 29.84 89.22 29.32Q89.08 28.8 88.95 28.31H89.09Q89.1 28.73 89.11 29.23Q89.12 29.73 89.13 30.23Q89.14 30.72 89.15 31.16Q89.17 31.59 89.17 31.88V36Z M98.66 36 101.65 27.27H103.99L107.05 36H105.06L103.66 31.79Q103.41 30.97 103.15 30Q102.89 29.03 102.6 27.89H102.99Q102.71 29.04 102.47 30.01Q102.23 30.99 101.99 31.79L100.64 36ZM100.53 33.97V32.57H105.19V33.97Z" fill="currentColor" stroke="none"/>
+  <path d="M30 41H146" fill="none" stroke-width="1"/>
+  <path d="M76.38 50 78.37 44.18H79.93L81.97 50H80.65L79.71 47.19Q79.54 46.65 79.37 46Q79.2 45.35 79.01 44.59H79.27Q79.08 45.36 78.92 46.01Q78.76 46.66 78.6 47.19L77.7 50ZM77.62 48.65V47.71H80.73V48.65Z M83.09 50V44.18H84.28V49.01H86.79V50Z M90.47 50 92.89 45.2V45.16H90.08V44.18H94.14V45.18L91.71 50Z M97.29 50.08Q96.69 50.08 96.22 49.86Q95.75 49.64 95.48 49.25Q95.21 48.86 95.2 48.37H96.36Q96.37 48.59 96.5 48.77Q96.62 48.94 96.83 49.04Q97.04 49.13 97.29 49.13Q97.58 49.13 97.81 49Q98.03 48.87 98.16 48.64Q98.29 48.4 98.29 48.1Q98.29 47.78 98.15 47.54Q98.02 47.31 97.79 47.17Q97.57 47.04 97.27 47.04Q97.01 47.04 96.76 47.14Q96.52 47.25 96.39 47.42L95.32 47.24L95.6 44.18H99.12V45.16H96.59L96.44 46.64H96.47Q96.62 46.42 96.93 46.29Q97.24 46.15 97.62 46.15Q98.01 46.15 98.34 46.29Q98.68 46.43 98.92 46.69Q99.17 46.95 99.31 47.3Q99.44 47.65 99.44 48.06Q99.44 48.65 99.17 49.11Q98.9 49.56 98.41 49.82Q97.93 50.08 97.29 50.08Z" fill="currentColor" stroke="none"/>
+  <rect x="139" y="77" width="37" height="22" rx="2" fill="#f0f0ec"/>
+  <rect x="173" y="81" width="45" height="14" rx="1" fill="#ffffff"/>
+  <path d="M182 86H210M206 81V95" fill="none" stroke-width="1.4"/>
+  <path d="M218 79H227V97H218Z" fill="#d9f3e2"/>
+  <rect x="51" y="63" width="88" height="51" rx="4" fill="#f0f0ec"/>
+  <rect x="59" y="71" width="46" height="34" rx="2" fill="#ffffff"/>
+  <circle cx="73" cy="88" r="7" fill="#d9f3e2"/>
+  <circle cx="96" cy="82" r="3" fill="#ffffff"/>
+  <circle cx="96" cy="95" r="3" fill="#ffffff"/>
+  <rect x="119" y="66" width="15" height="44" rx="2" fill="#d9f3e2"/>
+  <rect x="164" y="164" width="85" height="15" rx="2" fill="#ffffff"/>
+  <path d="M174 164H239L233 150H181Z" fill="#f0f0ec"/>
+  <rect x="151" y="137" width="111" height="13" rx="2" fill="#ffffff"/>
+  <path d="M161 141H252M161 146H252" fill="none" stroke-width="1.3"/>
+  <circle cx="207" cy="157" r="3" fill="#d9f3e2"/>
+  <path d="M174 137V119H231V137Z" fill="#d9f3e2"/>
+  <path d="M184 119V137M221 119V137" fill="none" stroke-width="1.5"/>
+  <path d="M270 179V66H295V179Z" fill="#f0f0ec"/>
+  <rect x="265" y="66" width="34" height="43" rx="3" fill="#ffffff"/>
+  <circle cx="281" cy="88" r="12" fill="#f0f0ec"/>
+  <circle cx="281" cy="88" r="6" fill="#d9f3e2"/>
+  <path d="M282 111V166" fill="none" stroke-width="1.5"/>
+  <rect x="263" y="173" width="40" height="6" rx="1" fill="#f0f0ec"/>
+  <rect x="142" y="153" width="13" height="6" rx="1" fill="#f0f0ec"/>
+  <circle cx="143" cy="156" r="5" fill="#ffffff"/>
+  <path d="M10 201H310" fill="none" stroke-width="1.75"/>
+</svg>

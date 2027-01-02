@@ -1,4 +1,4 @@
-const __CNC_DATA_VERSION__={"bench.json":"96cd6f9b","search.json":"ceaf302c"};
+const __CNC_DATA_VERSION__={"bench.json":"96cd6f9b","search.json":"8d1dd0ac"};
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>{if(p>=1e7)return '₹'+(+(p/1e7).toFixed(2))+' Cr';const h=Math.floor(p/50000+0.5);return h>=200?'₹1 Cr':'₹'+(h/2)+' L'};
