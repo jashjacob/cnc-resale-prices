@@ -1,0 +1,54 @@
+<svg color="#222222" class="machine-illustration model-art" data-model="haas-vf-2" xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Line drawing of a Haas VF-2 vertical machining centre">
+<!-- feet -->
+  <path d="M72 192v6h14v-6M208 192v6h14v-6" fill="#f0f0ec"/>
+  <!-- upper-left tool changer cover on roof -->
+  <path d="M78 44V33a3 3 0 0 1 3-3h34l8 6v8z" fill="#f0f0ec"/>
+  <!-- tall spindle column housing on roof -->
+  <path d="M136 44V20a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4v24z" fill="#f0f0ec"/>
+  <path d="M164 16v28"/>
+  <!-- main tall Haas enclosure -->
+  <rect x="52" y="44" width="190" height="148" rx="5" fill="#f0f0ec"/>
+  <!-- upper white front fascia -->
+  <path d="M52 60h190v98H52z" fill="#ffffff"/>
+  <!-- brand & model lettering on upper header band -->
+  <path d="M126 55.46V48.54H127.65V51.24H130.34V48.54H132V55.46H130.34V52.62H127.65V55.46Z M134.4 55.46 136.74 48.54H138.94L141.32 55.46H139.47L138.52 52.43Q138.29 51.67 138.07 50.86Q137.85 50.05 137.63 49.14H138.04Q137.81 50.05 137.6 50.86Q137.39 51.67 137.16 52.43L136.21 55.46ZM136 54.06V52.78H139.72V54.06Z M143.34 55.46 145.68 48.54H147.88L150.26 55.46H148.41L147.46 52.43Q147.23 51.67 147.02 50.86Q146.8 50.05 146.57 49.14H146.98Q146.76 50.05 146.54 50.86Q146.33 51.67 146.1 52.43L145.16 55.46ZM144.94 54.06V52.78H148.66V54.06Z M155.37 55.56Q154.48 55.56 153.84 55.29Q153.19 55.02 152.85 54.48Q152.5 53.95 152.49 53.17H154.08Q154.09 53.5 154.25 53.74Q154.42 53.97 154.7 54.09Q154.99 54.21 155.37 54.21Q155.72 54.21 155.98 54.12Q156.23 54.02 156.37 53.85Q156.51 53.69 156.51 53.46Q156.51 53.27 156.39 53.12Q156.27 52.98 156.01 52.87Q155.75 52.76 155.35 52.68L154.64 52.52Q153.67 52.32 153.16 51.83Q152.65 51.35 152.65 50.59Q152.65 49.94 152.99 49.46Q153.34 48.98 153.95 48.71Q154.56 48.44 155.36 48.44Q156.17 48.44 156.77 48.71Q157.36 48.98 157.69 49.48Q158.02 49.98 158.04 50.66H156.48Q156.45 50.25 156.15 50.02Q155.86 49.79 155.36 49.79Q155.05 49.79 154.81 49.88Q154.58 49.97 154.46 50.13Q154.33 50.29 154.33 50.49Q154.33 50.69 154.45 50.83Q154.57 50.97 154.81 51.08Q155.05 51.18 155.4 51.25L156.01 51.38Q156.55 51.49 156.95 51.67Q157.36 51.85 157.63 52.1Q157.9 52.34 158.03 52.67Q158.16 52.99 158.16 53.4Q158.16 54.08 157.83 54.56Q157.5 55.04 156.87 55.3Q156.25 55.56 155.37 55.56Z" fill="currentColor" stroke="none" aria-hidden="true"/>
+  <path d="M214.85 54.47 213.11 49.53H214.23L215.03 51.92Q215.17 52.38 215.32 52.91Q215.47 53.44 215.65 54.07H215.38Q215.55 53.44 215.7 52.91Q215.84 52.38 215.98 51.92L216.75 49.53H217.86L216.16 54.47Z M218.95 54.47V49.53H222.31V50.39H219.97V51.68H222.12V52.52H219.97V54.47Z M225.79 52.09V52.88H223.54V52.09Z M227.14 54.47V53.73L228.93 52.14Q229.15 51.94 229.31 51.76Q229.48 51.59 229.57 51.41Q229.66 51.23 229.66 51.01Q229.66 50.79 229.56 50.62Q229.46 50.45 229.29 50.36Q229.11 50.27 228.88 50.27Q228.63 50.27 228.44 50.37Q228.26 50.48 228.16 50.67Q228.06 50.87 228.06 51.15H227.11Q227.11 50.63 227.33 50.25Q227.55 49.87 227.95 49.66Q228.35 49.45 228.88 49.45Q229.4 49.45 229.79 49.64Q230.18 49.83 230.4 50.17Q230.63 50.51 230.63 50.96Q230.63 51.27 230.51 51.55Q230.39 51.83 230.13 52.12Q229.87 52.42 229.45 52.79L228.54 53.63V53.65H230.67V54.47Z" fill="currentColor" fill-opacity="0.78" stroke="none" aria-hidden="true"/>
+  <!-- dark lower skirt band -->
+  <path d="M52 158h190v29a5 5 0 0 1-5 5H57a5 5 0 0 1-5-5z" fill="#f0f0ec"/>
+  <path d="M52 158h190v29a5 5 0 0 1-5 5H57a5 5 0 0 1-5-5z" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <path d="M52 158h190v29a5 5 0 0 1-5 5H57a5 5 0 0 1-5-5z"/>
+  <path d="M84 158v34M210 158v34"/>
+  <!-- left front panel shelf / tool tray -->
+  <rect x="61" y="70" width="18" height="6" rx="2" fill="#f0f0ec"/>
+  <path d="M61 88h20v8H61z" fill="#f0f0ec"/>
+  <!-- wide double sliding door frame -->
+  <rect x="92" y="68" width="132" height="82" rx="3" fill="#f0f0ec"/>
+  <rect x="98" y="74" width="120" height="70" rx="2" fill="#ffffff"/>
+  <!-- subtle center sliding-door seam in window + rail ticks -->
+  <path d="M158 110v17" stroke-width="1.4" stroke-opacity="0.38"/>
+  <path d="M158 68v6M158 144v6"/>
+  <!-- spindle head inside -->
+  <path d="M144 74h28v16a3 3 0 0 1-3 3h-22a3 3 0 0 1-3-3z" fill="#d9f3e2"/>
+  <path d="M150 93h16l-3 6h-10z" fill="#f0f0ec"/>
+  <path d="M156 99v8h4v-8" fill="#d9f3e2"/>
+  <!-- twin sliding-door D-handles flanking center split -->
+  <path d="M152 110h-3v14h3M164 110h3v14h-3"/>
+  <!-- wide T-slot table and saddle -->
+  <path d="M114 128h88v8h-88z" fill="#d9f3e2"/>
+  <path d="M124 132h8M140 132h8M156 132h8M172 132h8M188 132h8" stroke-width="1.5"/>
+  <rect x="106" y="136" width="104" height="6" rx="1.5" fill="#f0f0ec"/>
+  <!-- side-mounted Haas control pendant arm -->
+  <path d="M242 82h10M242 92h10"/>
+  <!-- Haas control pendant -->
+  <rect x="252" y="62" width="42" height="86" rx="4" fill="#f0f0ec"/>
+  <rect x="258" y="69" width="30" height="22" rx="2" fill="#d9f3e2"/>
+  <g fill="currentColor" stroke="none">
+    <circle cx="261" cy="100" r="1.5"/><circle cx="269" cy="100" r="1.5"/><circle cx="277" cy="100" r="1.5"/><circle cx="285" cy="100" r="1.5"/>
+    <circle cx="261" cy="108" r="1.5"/><circle cx="269" cy="108" r="1.5"/><circle cx="277" cy="108" r="1.5"/><circle cx="285" cy="108" r="1.5"/>
+    <circle cx="261" cy="116" r="1.5"/><circle cx="269" cy="116" r="1.5"/><circle cx="277" cy="116" r="1.5"/><circle cx="285" cy="116" r="1.5"/>
+  </g>
+  <path d="M258 124h30"/>
+  <circle cx="264" cy="136" r="3.5" fill="#ffffff"/>
+  <circle cx="281" cy="136" r="5.5" fill="#ffffff"/>
+  <circle cx="281" cy="136" r="1.5" fill="currentColor" stroke="none"/>
+</svg>

@@ -1,0 +1,45 @@
+<svg color="#222222" class="machine-illustration model-art" data-model="haas-vf-4" xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Line drawing of a Haas VF-4 vertical machining centre">
+  <!-- feet -->
+  <path d="M52 192v6h14v-6M216 192v6h14v-6" fill="#f0f0ec"/>
+  <!-- upper-left tool changer cover on roof -->
+  <path d="M58 44V33a3 3 0 0 1 3-3h38l8 6v8z" fill="#f0f0ec"/>
+  <!-- tall spindle column housing on roof -->
+  <path d="M126 44V20a4 4 0 0 1 4-4h36a4 4 0 0 1 4 4v24z" fill="#f0f0ec"/>
+  <path d="M156 16v28"/>
+  <!-- wider Haas VF-4 enclosure (218px vs VF-2's 190px) -->
+  <rect x="30" y="44" width="218" height="148" rx="5" fill="#f0f0ec"/>
+  <!-- upper white front fascia -->
+  <path d="M30 60h218v98H30z" fill="#ffffff"/>
+  <!-- brand & model lettering on upper header band -->
+  <path d="M128.08 55.4V50.16H129.15V52.28H131.44V50.16H132.51V55.4H131.44V53.17H129.15V55.4Z M133.8 55.4 135.6 50.16H137L138.84 55.4H137.64L136.8 52.87Q136.65 52.38 136.5 51.8Q136.34 51.22 136.17 50.53H136.4Q136.23 51.22 136.09 51.81Q135.94 52.39 135.8 52.87L134.99 55.4ZM134.92 54.18V53.34H137.72V54.18Z M139.83 55.4 141.62 50.16H143.02L144.86 55.4H143.67L142.83 52.87Q142.67 52.38 142.52 51.8Q142.36 51.22 142.19 50.53H142.42Q142.26 51.22 142.11 51.81Q141.97 52.39 141.82 52.87L141.01 55.4ZM140.95 54.18V53.34H143.74V54.18Z M148.07 55.48Q147.45 55.48 146.98 55.28Q146.51 55.09 146.25 54.71Q145.99 54.33 145.98 53.77H147.02Q147.04 54.04 147.18 54.22Q147.32 54.39 147.55 54.48Q147.77 54.57 148.06 54.57Q148.35 54.57 148.56 54.49Q148.78 54.4 148.9 54.25Q149.02 54.1 149.02 53.9Q149.02 53.72 148.91 53.6Q148.8 53.48 148.6 53.39Q148.4 53.31 148.11 53.24L147.54 53.1Q146.87 52.93 146.49 52.59Q146.12 52.24 146.12 51.67Q146.12 51.2 146.37 50.84Q146.63 50.49 147.07 50.29Q147.52 50.09 148.09 50.09Q148.67 50.09 149.1 50.29Q149.53 50.49 149.78 50.84Q150.02 51.19 150.03 51.65H148.99Q148.96 51.34 148.72 51.17Q148.48 50.99 148.08 50.99Q147.81 50.99 147.61 51.07Q147.42 51.15 147.32 51.29Q147.22 51.43 147.22 51.6Q147.22 51.79 147.34 51.92Q147.45 52.05 147.64 52.13Q147.84 52.21 148.06 52.26L148.53 52.38Q148.86 52.45 149.15 52.58Q149.43 52.71 149.64 52.89Q149.86 53.07 149.98 53.33Q150.1 53.58 150.1 53.91Q150.1 54.38 149.86 54.74Q149.62 55.09 149.16 55.28Q148.71 55.48 148.07 55.48Z" fill="currentColor" stroke="none" aria-hidden="true"/>
+  <path d="M225.63 54.5 224.3 50.72H225.17L225.77 52.54Q225.88 52.89 225.99 53.3Q226.1 53.72 226.23 54.21H226.06Q226.18 53.71 226.29 53.3Q226.39 52.89 226.5 52.54L227.08 50.72H227.94L226.64 54.5Z M228.72 54.5V50.72H231.21V51.36H229.49V52.42H231.04V53.05H229.49V54.5Z M233.82 52.64V53.25H232.1V52.64Z M234.74 53.83V53.22L236.32 50.72H236.85V51.57H236.53L235.52 53.17V53.2H237.77V53.83ZM236.55 54.5V53.64L236.57 53.37V50.72H237.29V54.5Z" fill="currentColor" fill-opacity="0.78" stroke="none" aria-hidden="true"/>
+  <!-- dark lower skirt band -->
+  <path d="M30 158h218v29a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5z" fill="#f0f0ec"/>
+  <path d="M30 158h218v29a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5z" fill="currentColor" fill-opacity="0.16" stroke="none"/>
+  <path d="M30 158h218v29a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5z"/>
+  <path d="M64 158v34M214 158v34"/>
+  <!-- left front panel shelf / tool tray -->
+  <rect x="39" y="70" width="18" height="6" rx="2" fill="#f0f0ec"/>
+  <path d="M39 88h20v8H39z" fill="#f0f0ec"/>
+  <!-- extra-wide double sliding door frame -->
+  <rect x="68" y="68" width="164" height="82" rx="3" fill="#f0f0ec"/>
+  <rect x="74" y="74" width="152" height="70" rx="2" fill="#ffffff"/>
+  <path d="M150 108v18" stroke-width="1.4" stroke-opacity="0.38"/>
+  <path d="M150 68v6M150 144v6"/>
+  <path d="M136 74h28v15a3 3 0 0 1-3 3h-22a3 3 0 0 1-3-3z" fill="#d9f3e2"/>
+  <path d="M142 92h16l-3 6h-10z" fill="#f0f0ec"/>
+  <path d="M148 98v8h4v-8" fill="#d9f3e2"/>
+  <path d="M144 109h-3v14h3M156 109h3v14h-3"/>
+  <path d="M94 128h112v8h-112z" fill="#d9f3e2"/>
+  <path d="M100.0 132h6M119.2 132h6M138.4 132h6M157.6 132h6M176.8 132h6M196.0 132h6" stroke-width="1.5"/>
+  <rect x="86" y="136" width="128" height="6" rx="1.5" fill="#f0f0ec"/>
+  <!-- right swing-arm CNC control pendant -->
+  <path d="M248 78h10M248 88h10"/>
+  <rect x="258" y="62" width="40" height="86" rx="4" fill="#f0f0ec"/>
+  <rect x="264" y="69" width="28" height="22" rx="2" fill="#d9f3e2"/>
+  <g fill="currentColor" stroke="none"><circle cx="266.0" cy="99" r="1.4"/><circle cx="274.0" cy="99" r="1.4"/><circle cx="282.0" cy="99" r="1.4"/><circle cx="290.0" cy="99" r="1.4"/><circle cx="266.0" cy="106" r="1.4"/><circle cx="274.0" cy="106" r="1.4"/><circle cx="282.0" cy="106" r="1.4"/><circle cx="290.0" cy="106" r="1.4"/><circle cx="266.0" cy="113" r="1.4"/><circle cx="274.0" cy="113" r="1.4"/><circle cx="282.0" cy="113" r="1.4"/><circle cx="290.0" cy="113" r="1.4"/></g>
+  <path d="M264 121h28"/>
+  <circle cx="270" cy="132" r="3.2" fill="#ffffff"/>
+  <circle cx="287" cy="132" r="5" fill="#ffffff"/>
+  <circle cx="287" cy="132" r="1.4" fill="currentColor" stroke="none"/>
+</svg>

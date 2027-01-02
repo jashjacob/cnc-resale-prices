@@ -1,8 +1,11 @@
+const __CNC_DATA_VERSION__={"bench.json":"96cd6f9b","search.json":"ceaf302c"};
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>{if(p>=1e7)return '₹'+(+(p/1e7).toFixed(2))+' Cr';const h=Math.floor(p/50000+0.5);return h>=200?'₹1 Cr':'₹'+(h/2)+' L'};
 const PFX=(()=>{const sc=document.querySelector('script[src*="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js(\?.*)?$/,'').replace(/\/$/,''):''})();
 let D=null;
+const DATA_VERSION=typeof __CNC_DATA_VERSION__==='undefined'?{}:__CNC_DATA_VERSION__;
+const dataURL=(name)=>PFX+'/'+name+(DATA_VERSION[name]?'?v='+DATA_VERSION[name]:'');
 async function fetchJSON(url,validate){
  const controller=new AbortController();
  let timer;
@@ -18,7 +21,7 @@ async function fetchJSON(url,validate){
   return await Promise.race([request,timeout]);
  }finally{clearTimeout(timer)}
 }
-const load=()=>fetchJSON(PFX+'/bench.json',d=>d&&typeof d==='object'&&Array.isArray(d.bench)&&d.types&&typeof d.types==='object'&&Array.isArray(d.bands)&&(!d.bench.length||Array.isArray(d.scale))).then(d=>D=d);
+const load=()=>fetchJSON(dataURL('bench.json'),d=>d&&typeof d==='object'&&Array.isArray(d.bench)&&d.types&&typeof d.types==='object'&&Array.isArray(d.bands)).then(d=>D=d);
 function loadingHTML(label='Loading price data…'){
  return '<div class="data-loading" role="status"><span class="sr-only">'+E(label)+'</span><span class="sk-line" aria-hidden="true"></span><span class="sk-line" aria-hidden="true"></span><span class="sk-line" aria-hidden="true"></span></div>';
 }
@@ -38,7 +41,7 @@ function mountDataPage(target,init,controls){
   const el=$(target);
   if(!el||el.dataset.loading==='1')return;
   el.dataset.loading='1';
-  const show=html=>{el.innerHTML=target==='bb'?'<tr class="data-state-row"><td colspan="7">'+html+'</td></tr>':html};
+  const show=html=>{el.innerHTML=target==='bb'?'<tr class="data-state-row"><td colspan="6">'+html+'</td></tr>':html};
   const setDisabled=v=>controls.forEach(id=>{if($(id))$(id).disabled=v});
   el.setAttribute('aria-busy','true');setDisabled(true);
   show(loadingHTML());
@@ -63,11 +66,6 @@ function mountDataPage(target,init,controls){
 }
 const hasRange=(s)=>s.lo!=null&&s.hi!=null;
 const dash='<span class="muted">—</span>';
-function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const m=(s.med-lo)/span*100;
-if(!hasRange(s)){const h0='<div class="range"><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';return labels?'<div class="range-wrap">'+h0+'</div>':h0}
-const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100;
-const h='<div class="range"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
-return labels?'<div class="range-wrap"><span class="lo">'+L(s.lo)+'</span>'+h+'<span class="hi">'+L(s.hi)+'</span></div>':h}
 const tags=(c)=>(c&&c.length)?c.map(x=>'<span class="tag">'+E(x)+'</span>').join(''):'<span class="muted small">—</span>';
 const opt=(sel,v,t)=>sel.add(new Option(t??v,v));
 function machineSvg(t){
@@ -106,7 +104,7 @@ let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase(
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
-$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="7">'+emptyHTML()+'</td></tr>';
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="6">'+emptyHTML()+'</td></tr>';
 const reset=$('bb').querySelector('[data-state-action="reset"]');
 if(reset)reset.onclick=()=>{
  $('bk').value='brand';$('bt').value='';$('bq').value='';$('bs').value='hide';
@@ -237,7 +235,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function closeSearch(){if(results){results.hidden=true;input.setAttribute('aria-expanded','false');active=-1;searchVersion++}}
  const getIndex=()=>{
    if(index)return Promise.resolve(index);
-   if(!indexPromise)indexPromise=fetchJSON(PFX+'/search.json',Array.isArray).then(d=>index=d).finally(()=>{indexPromise=null});
+   if(!indexPromise)indexPromise=fetchJSON(dataURL('search.json'),Array.isArray).then(d=>index=d).finally(()=>{indexPromise=null});
    return indexPromise;
  };
  function wireSearchState(box,inp,render){
