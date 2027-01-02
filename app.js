@@ -104,7 +104,7 @@ let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase(
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s');
-$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+'</span></span></td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="5">'+emptyHTML()+'</td></tr>';
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+'</span></span></td>'+(hasRange(r)?'<td class="num">'+L(r.lo)+'</td>':'<td class="limited-cell" data-label="Typical range"><span class="limited-data">Limited data</span></td>')+'<td class="num p">'+L(r.med)+'</td>'+(hasRange(r)?'<td class="num">'+L(r.hi)+'</td>':'<td class="num limited-empty"></td>')+'<td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="5">'+emptyHTML()+'</td></tr>';
 const reset=$('bb').querySelector('[data-state-action="reset"]');
 if(reset)reset.onclick=()=>{
  $('bk').value='brand';$('bt').value='';$('bq').value='';$('bs').value='hide';
@@ -185,7 +185,7 @@ function renderWorth(p){
  return '<div class="result"><span class="eyebrow">Estimated price range</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · January 2027</div>'
  +(p.notes.length?'<div style="margin-top:16px">'+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')+'</div>':'')
  +svgGaugeResult(s)
- +(hr?'<div class="result-legend"><i class="g"></i>Typical range (10th to 90th percentile)<i style="margin-left:8px"></i>Median position</div>':'')+'<div class="kpis">'+(hr?'<div class="kpi"><div class="l">Typical low</div><div class="v">'+L(s.lo)+'</div></div>':'')+'<div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div>'+(hr?'<div class="kpi"><div class="l">Typical high</div><div class="v">'+L(s.hi)+'</div></div>':'')+'</div>'
+ +(hr?'<div class="result-legend"><i class="g"></i>Typical range (10th to 90th percentile)<i style="margin-left:8px"></i>Median position</div>':'')+'<div class="kpis">'+(hr?'<div class="kpi"><div class="l">Typical low</div><div class="v">'+L(s.lo)+'</div></div>':'')+'<div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+(hr?'':' <span class="limited-data">Limited data</span>')+'</div></div>'+(hr?'<div class="kpi"><div class="l">Typical high</div><div class="v">'+L(s.hi)+'</div></div>':'')+'</div>'
  +(hr?'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Typical range, 10th to 90th percentile"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>':'')
  
  +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
@@ -213,7 +213,13 @@ document.addEventListener('DOMContentLoaded',()=>{
        if(rect){const f=rect.getAttribute('fill');rect.setAttribute('fill',f.replace(/[ld]\)$/,on?'d)':'l)'));}
      });
      tip.querySelector('.tip-title b').textContent=c.dataset.type;
-     ['lo','med','hi'].forEach(k=>tip.querySelector('.t-'+k).textContent=c.dataset[k]);
+     const limited=c.dataset.lo==='—'||c.dataset.hi==='—';
+     ['lo','med','hi'].forEach(k=>{
+       const el=tip.querySelector('.t-'+k);
+       el.textContent=c.dataset[k];
+       if(k!=='med')el.parentElement.hidden=limited;
+     });
+     tip.querySelector('.t-limited').hidden=!limited;
    };
    cols.forEach(c=>{
      const a=c.querySelector('.pbar-hit');
