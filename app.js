@@ -1,6 +1,6 @@
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const L=(p)=>'₹'+(+(p/1e5).toFixed(2))+' L';
+const L=(p)=>p>=1e7?'₹'+(+(p/1e7).toFixed(2))+' Cr':'₹'+(+(p/1e5).toFixed(2))+' L';
 const PFX=(()=>{const sc=document.querySelector('script[src*="app.js"]');return sc?sc.getAttribute('src').replace(/app\.js(\?.*)?$/,'').replace(/\/$/,''):''})();
 let D=null;
 async function fetchJSON(url,validate){
