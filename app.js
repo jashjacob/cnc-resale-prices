@@ -1,4 +1,4 @@
-const __CNC_DATA_VERSION__={"bench.json":"96cd6f9b","search.json":"8d1dd0ac"};
+const __CNC_DATA_VERSION__={"bench.json":"5a56edb0","search.json":"c7bec5d1"};
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>{if(p>=1e7)return '₹'+(+(p/1e7).toFixed(2))+' Cr';const h=Math.floor(p/50000+0.5);return h>=200?'₹1 Cr':'₹'+(h/2)+' L'};
@@ -114,6 +114,7 @@ if(reset)reset.onclick=()=>{
 };};
 ['bk','bt','bq','bs'].forEach(i=>$(i).oninput=run);
 const applyParams=()=>{const p=new URLSearchParams(location.search);
+const legacyType=p.get('t');if(legacyType==='Wire EDM'||legacyType==='Die-sinking EDM')p.set('t','EDM');
 if(p.has('k')&&[...$('bk').options].some(o=>o.value===p.get('k')))$('bk').value=p.get('k');
 if(p.has('t')&&D.types[p.get('t')])$('bt').value=p.get('t');
 if(p.has('q'))$('bq').value=p.get('q');};

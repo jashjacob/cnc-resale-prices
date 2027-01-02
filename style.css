@@ -975,3 +975,5 @@ table.data td.limited-cell .limited-data{margin:0}
  .kpi .v .limited-data{margin-left:4px}
  .limited-data{white-space:normal}
 }
+
+.edm-breakdown{max-width:760px}
