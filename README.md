@@ -43,7 +43,7 @@ A simple dashboard for anyone buying, selling or valuing a second-hand CNC machi
 
 ## Good to know
 
-Figures are indicative asking prices, usually before GST. They aren't valuations or guaranteed sale prices. Condition, running hours, control, tooling and accessories all change what a machine is worth.
+Figures are indicative asking prices. They aren't valuations or guaranteed sale prices. Condition, running hours, control, tooling and accessories all change what a machine is worth.
 
 ## Get in touch
 

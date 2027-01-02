@@ -61,8 +61,12 @@ function mountDataPage(target,init,controls){
   }
  };
 }
-function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100,m=(s.med-lo)/span*100;
-const h='<div class="range" title="Low '+L(s.lo)+' · Median '+L(s.med)+' · High '+L(s.hi)+'"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
+const hasRange=(s)=>s.lo!=null&&s.hi!=null;
+const dash='<span class="muted">—</span>';
+function bar(s,labels){const lo=D.scale[0],hi=D.scale[1],span=Math.max(hi-lo,1);const m=(s.med-lo)/span*100;
+if(!hasRange(s)){const h0='<div class="range" title="Median '+L(s.med)+' · '+s.n+' machines"><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';return labels?'<div class="range-wrap">'+h0+'</div>':h0}
+const a=(s.lo-lo)/span*100,b=(s.hi-lo)/span*100;
+const h='<div class="range" title="Typical low '+L(s.lo)+' · Median '+L(s.med)+' · Typical high '+L(s.hi)+'"><div class="fill" style="left:'+a.toFixed(1)+'%;width:'+Math.max(b-a,1.2).toFixed(1)+'%"></div><div class="med" style="left:'+m.toFixed(1)+'%"></div></div>';
 return labels?'<div class="range-wrap"><span class="lo">'+L(s.lo)+'</span>'+h+'<span class="hi">'+L(s.hi)+'</span></div>':h}
 const tags=(c)=>(c&&c.length)?c.map(x=>'<span class="tag">'+E(x)+'</span>').join(''):'<span class="muted small">—</span>';
 const opt=(sel,v,t)=>sel.add(new Option(t??v,v));
@@ -102,7 +106,7 @@ let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase(
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 $('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
-$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+L(r.lo)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+L(r.hi)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="7">'+emptyHTML()+'</td></tr>';
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+bar(r)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="7">'+emptyHTML()+'</td></tr>';
 const reset=$('bb').querySelector('[data-state-action="reset"]');
 if(reset)reset.onclick=()=>{
  $('bk').value='brand';$('bt').value='';$('bq').value='';$('bs').value='hide';
@@ -166,7 +170,7 @@ function labelTables(root=document){
 function svgGaugeResult(s){
  const cx=150,cy=142,n=15;
  const pt=(r,a)=>{a=a*Math.PI/180;return (cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)};
- const pos=s.hi>s.lo?(s.med-s.lo)/(s.hi-s.lo):.5;
+ const pos=hasRange(s)&&s.hi>s.lo?(s.med-s.lo)/(s.hi-s.lo):.5;
  let paths='';
  for(let i=0;i<n;i++){
   const a=180+i*180/n+2.5,b=180+(i+1)*180/n-2.5;
@@ -175,20 +179,20 @@ function svgGaugeResult(s){
   const c=i===nearest?'#171719':'#079b43';
   paths+='<path d="M'+pt(126,a)+' A90 90 0 0 1 '+pt(126,b)+' L'+pt(91,b)+' A128 128 0 0 0 '+pt(91,a)+' Z" fill="'+c+'" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"/>';
  }
- return '<div class="gauge"><svg viewBox="0 0 300 158" role="img" aria-label="Median '+L(s.med)+' within the asking range '+L(s.lo)+' to '+L(s.hi)+'">'+paths+'</svg><div class="gauge-label"><b>'+L(s.med)+'</b><span>Median asking price</span></div></div>';
+ return '<div class="gauge"><svg viewBox="0 0 300 158" role="img" aria-label="'+(hasRange(s)?'Median '+L(s.med)+' within the typical asking range '+L(s.lo)+' to '+L(s.hi):'Median asking price '+L(s.med))+'">'+paths+'</svg><div class="gauge-label"><b>'+L(s.med)+'</b><span>Median asking price</span></div></div>';
 }
 function renderWorth(p){
  const s=p.s;
- const lo=s.lo,hi=s.hi,pos=hi>lo?(s.med-lo)/(hi-lo)*100:50;
+ const lo=s.lo,hi=s.hi,hr=hasRange(s),pos=hr&&hi>lo?(s.med-lo)/(hi-lo)*100:50;
  return '<div class="result"><span class="eyebrow">Indicative asking-price band</span><h2>'+E(p.lab)+'</h2><div class="small muted">Used CNC machines in India · January 2027</div>'
  +(p.notes.length?'<div style="margin-top:16px">'+p.notes.map(n=>'<p class="callout">'+E(n)+'</p>').join('')+'</div>':'')
  +svgGaugeResult(s)
- +'<div class="result-legend"><i class="g"></i>Asking range<i style="margin-left:8px"></i>Median position</div><div class="kpis"><div class="kpi"><div class="l">Low</div><div class="v">'+L(s.lo)+'</div></div><div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div><div class="kpi"><div class="l">High</div><div class="v">'+L(s.hi)+'</div></div></div>'
- +'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Low to high asking range"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>'
+ +(hr?'<div class="result-legend"><i class="g"></i>Typical range (10th to 90th percentile)<i style="margin-left:8px"></i>Median position</div>':'')+'<div class="kpis">'+(hr?'<div class="kpi"><div class="l">Typical low</div><div class="v">'+L(s.lo)+'</div></div>':'')+'<div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div>'+(hr?'<div class="kpi"><div class="l">Typical high</div><div class="v">'+L(s.hi)+'</div></div>':'')+'</div>'
+ +(hr?'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Typical asking range, 10th to 90th percentile"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>':'')
  +'<div class="result-meta"><span>Based on <b>'+s.n+'</b> similar used machines</span>'+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'<span class="pill green">Indicative benchmark</span>')+'</div>'
  +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
  +'<div class="retrofit-cta"><span>Already own one?</span> <a href="'+PFX+'/retrofit/">Retrofit or overhaul its control instead →</a></div>'
- +'<p class="note">Asking prices, usually excl. GST. Condition, hours, control and accessories affect the value.</p></div>';
+ +'<p class="note">Asking prices are negotiable. Condition, hours, control and accessories affect the value.</p></div>';
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
