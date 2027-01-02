@@ -41,7 +41,7 @@ function mountDataPage(target,init,controls){
   const el=$(target);
   if(!el||el.dataset.loading==='1')return;
   el.dataset.loading='1';
-  const show=html=>{el.innerHTML=target==='bb'?'<tr class="data-state-row"><td colspan="6">'+html+'</td></tr>':html};
+  const show=html=>{el.innerHTML=target==='bb'?'<tr class="data-state-row"><td colspan="5">'+html+'</td></tr>':html};
   const setDisabled=v=>controls.forEach(id=>{if($(id))$(id).disabled=v});
   el.setAttribute('aria-busy','true');setDisabled(true);
   show(loadingHTML());
@@ -103,8 +103,8 @@ const run=()=>{const k=$('bk').value,t=$('bt').value,q=$('bq').value.trim().toLo
 let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase().includes(q)));
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
 rs.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
-$('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s')+((!show&&hidden)?' · '+hidden+' small group'+(hidden===1?'':'s')+' under '+D.min_n+' hidden':'');
-$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+(r.n<D.thin_n?' <span class="tag thin">limited data</span>':'')+'</span></span></td><td class="num">'+r.n+'</td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="6">'+emptyHTML()+'</td></tr>';
+$('bcnt').textContent=rs.length+' benchmark group'+(rs.length===1?'':'s');
+$('bb').innerHTML=rs.map(r=>'<tr><td><span class="machine-link"><span class="thumb">'+machineSvg(r.type)+'</span><span>'+(r.href?'<a href="'+PFX+r.href+'">':'')+'<b>'+E(r.label)+'</b>'+(r.href?'</a>':'')+'</span></span></td><td class="num">'+(hasRange(r)?L(r.lo):dash)+'</td><td class="num p">'+L(r.med)+'</td><td class="num">'+(hasRange(r)?L(r.hi):dash)+'</td><td>'+tags(r.ctl)+'</td></tr>').join('')||'<tr class="data-state-row"><td colspan="5">'+emptyHTML()+'</td></tr>';
 const reset=$('bb').querySelector('[data-state-action="reset"]');
 if(reset)reset.onclick=()=>{
  $('bk').value='brand';$('bt').value='';$('bq').value='';$('bs').value='hide';
@@ -134,17 +134,17 @@ if(!n)empty.querySelector('button').onclick=()=>{
 $('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}
 mountTypeFilter('model-type-pills','mt')}
 async function renderWorthPage(){const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
-const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b+(d.brands[b].n<D.min_n?' (limited data)':'')));
+const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b));
 $('wr').length=1;Object.keys(d.regions).sort().forEach(r=>opt($('wr'),'r:'+r,r));Object.keys(d.cities).sort().forEach(c=>opt($('wr'),'c:'+c,c+' (city)'));};
 const bandLab=(y)=>(D.bands.find(x=>x[0]===y)||[])[1];
 const pick=(t,b,y,rg)=>{const d=T[t],notes=[];let base=d.all,baseLab='all used '+t+' machines';
- if(b){const bs=d.brands[b]; if(bs&&bs.n>=D.min_n){base=bs;baseLab=b+' '+t} else notes.push('Not enough '+b+' '+t+' data for a brand benchmark, so the benchmark for all '+t+' machines is shown.');}
+ if(b){const bs=d.brands[b]; if(bs&&bs.n>=D.min_n){base=bs;baseLab=b+' '+t} }
  let s=base,lab=baseLab;
  if(y){const src=(b&&base!==d.all)?(d.brand_band[b]||{}):d.bands;const ys=src[y];const yl=bandLab(y);
-  if(ys&&ys.n>=D.min_n){s=ys;lab=baseLab+', '+yl} else notes.push('Fewer than '+D.min_n+' machines in the '+yl+' band for this selection, so all years are shown.');}
+  if(ys&&ys.n>=D.min_n){s=ys;lab=baseLab+', '+yl} }
  if(rg){const kind=rg.split(':')[0],name=rg.slice(2);let rs=null;
   if(b&&base!==d.all){rs=kind==='r'?(d.brand_region[b]||{})[name]:null} else rs=(kind==='r'?d.regions:d.cities)[name];
-  if(rs&&rs.n>=D.min_n&&!(y&&s!==base)){s=rs;lab=baseLab+', '+name} else notes.push('Not enough data for '+name+' within this selection, so the wider benchmark is shown.');}
+  if(rs&&rs.n>=D.min_n&&!(y&&s!==base)){s=rs;lab=baseLab+', '+name} }
  return {s,lab,notes}};
 const resetWorth=()=>{$('wt').value=Object.keys(T)[0];fill();$('wy').value='';run()};
 const run=()=>{const t=$('wt').value,b=$('wb').value.replace(/^b:/,''),y=$('wy').value,rg=$('wr').value;const p=pick(t,b,y,rg);
@@ -187,7 +187,7 @@ function renderWorth(p){
  +svgGaugeResult(s)
  +(hr?'<div class="result-legend"><i class="g"></i>Typical range (10th to 90th percentile)<i style="margin-left:8px"></i>Median position</div>':'')+'<div class="kpis">'+(hr?'<div class="kpi"><div class="l">Typical low</div><div class="v">'+L(s.lo)+'</div></div>':'')+'<div class="kpi med"><div class="l">Median</div><div class="v">'+L(s.med)+'</div></div>'+(hr?'<div class="kpi"><div class="l">Typical high</div><div class="v">'+L(s.hi)+'</div></div>':'')+'</div>'
  +(hr?'<div class="range-wrap" style="margin:4px 0 12px"><span class="lo">'+L(s.lo)+'</span><div class="range" title="Typical range, 10th to 90th percentile"><div class="fill" style="left:0;width:100%"></div><div class="med" style="left:'+pos.toFixed(1)+'%"></div></div><span class="hi">'+L(s.hi)+'</span></div>':'')
- +'<div class="result-meta"><span>Based on <b>'+s.n+'</b> similar used machines</span>'+(s.n<D.thin_n?'<span class="tag thin">limited data</span>':'<span class="pill green">Indicative benchmark</span>')+'</div>'
+ 
  +'<div class="result-controls"><b>Common CNC controls</b> '+tags(s.ctl)+'</div>'
  +'<div class="retrofit-cta"><span>Already own one?</span> <a href="'+PFX+'/retrofit/">Retrofit or overhaul its control instead →</a></div>'
  +'</div>';
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded',()=>{
        if(rect){const f=rect.getAttribute('fill');rect.setAttribute('fill',f.replace(/[ld]\)$/,on?'d)':'l)'));}
      });
      tip.querySelector('.tip-title b').textContent=c.dataset.type;
-     ['lo','med','hi','n'].forEach(k=>tip.querySelector('.t-'+k).textContent=c.dataset[k]);
+     ['lo','med','hi'].forEach(k=>tip.querySelector('.t-'+k).textContent=c.dataset[k]);
    };
    cols.forEach(c=>{
      const a=c.querySelector('.pbar-hit');
