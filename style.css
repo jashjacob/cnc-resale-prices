@@ -100,7 +100,7 @@ main>.card,main>.faq,main>.grid,main>.kpis,main>.tw{margin-bottom:18px}
 .pc-grid{position:absolute;left:0;right:0;top:26px;bottom:54px;pointer-events:none}
 .yline{position:absolute;left:0;right:0;height:0}.yline::after{content:"";position:absolute;left:47px;right:0;top:0;border-top:1px dashed #e9e9e5}
 .yline span{font-size:10px;color:#858580;position:absolute;top:-7px;left:0;white-space:nowrap}
-.pc-cols{position:absolute;left:51px;right:0;top:26px;bottom:54px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.pc-cols{position:absolute;left:51px;right:0;top:26px;bottom:54px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
 .pcol{position:relative;min-width:0}
 .pbar-hit{position:absolute;inset:0;display:block;border-radius:var(--radius-lg)}
 .ptrack{position:absolute;inset:0;margin:auto;width:min(78%,64px);border-radius:var(--radius-lg);background:repeating-linear-gradient(125deg,rgba(255,255,255,.28) 0 3px,rgba(130,130,125,.045) 3px 5px);opacity:.65;transition:opacity .2s}
@@ -964,4 +964,11 @@ section.section-block{margin:32px 0;padding-top:24px;border-top:1px solid #e6e6e
 
 @media(min-width:801px){
  .three{column-gap:32px}
+}
+
+/* Eight machine types: keep mobile chart labels from touching */
+@media(max-width:600px){
+ .pchart .pc-cols{gap:2px}
+ .pchart .plabel{font-size:8.5px;left:-2px;right:-2px}
+ .pchart .plabel small{font-size:8px}
 }

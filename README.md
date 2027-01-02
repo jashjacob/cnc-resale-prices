@@ -40,6 +40,7 @@ A simple dashboard for anyone buying, selling or valuing a second-hand CNC machi
 | Wire EDM | [View](https://jashjacob.github.io/cnc-resale-prices/type/wire-edm/) |
 | Die-sinking EDM | [View](https://jashjacob.github.io/cnc-resale-prices/type/die-sinking-edm/) |
 | CNC grinders | [View](https://jashjacob.github.io/cnc-resale-prices/type/cnc-grinder/) |
+| Boring machines (horizontal boring mills, floor-type) | [View](https://jashjacob.github.io/cnc-resale-prices/type/boring-machine/) |
 
 ## Good to know
 
