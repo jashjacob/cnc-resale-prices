@@ -1,4 +1,4 @@
-const __CNC_DATA_VERSION__={"bench.json":"5a56edb0","search.json":"c7bec5d1"};
+const __CNC_DATA_VERSION__={"bench.json":"a92a24e0","search.json":"bbf102bb"};
 const $=(id)=>document.getElementById(id);
 const E=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(p)=>{if(p>=1e7)return '₹'+(+(p/1e7).toFixed(2))+' Cr';const h=Math.floor(p/50000+0.5);return h>=200?'₹1 Cr':'₹'+(h/2)+' L'};
@@ -98,7 +98,7 @@ function mountTypeFilter(containerId,selectId){
   sel.addEventListener('change',sync);
   sync();
 }
-async function renderBenchPage(){Object.keys(D.types).forEach(t=>opt($('bt'),t));
+async function renderBenchPage(){Object.keys(D.types).forEach(t=>opt($('bt'),t,(t==='Double Column'?'Double Column / Plano Miller':t)));
 const run=()=>{const k=$('bk').value,t=$('bt').value,q=$('bq').value.trim().toLowerCase(),show=$('bs').value==='show';
 let rs=D.bench.filter(r=>r.kind===k&&(!t||r.type===t)&&(!q||r.label.toLowerCase().includes(q)));
 const hidden=rs.filter(r=>r.n<D.min_n).length; if(!show) rs=rs.filter(r=>r.n>=D.min_n);
@@ -120,7 +120,7 @@ if(p.has('t')&&D.types[p.get('t')])$('bt').value=p.get('t');
 if(p.has('q'))$('bq').value=p.get('q');};
 applyParams();run();mountTypeFilter('bench-type-pills','bt')}
 function initModels(){const cards=[...document.querySelectorAll('#mg .model')];const ts=[...new Set(cards.map(c=>c.dataset.type))],bs=[...new Set(cards.map(c=>c.dataset.brand))].sort();
-ts.forEach(t=>opt($('mt'),t));bs.forEach(b=>opt($('mb'),b));
+ts.forEach(t=>opt($('mt'),t,(t==='Double Column'?'Double Column / Plano Miller':t)));bs.forEach(b=>opt($('mb'),b));
 const run=()=>{const t=$('mt').value,b=$('mb').value,q=$('mq').value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!t||c.dataset.type===t)&&(!b||c.dataset.brand===b)&&(!q||c.dataset.q.includes(q));c.hidden=!ok;if(ok)n++});$('mcnt').textContent=n+' model'+(n===1?'':'s');
 let empty=$('mg-empty');
 if(!empty){empty=document.createElement('div');empty.id='mg-empty';$('mg').insertAdjacentElement('afterend',empty)}
@@ -134,7 +134,7 @@ if(!n)empty.querySelector('button').onclick=()=>{
 ['mt','mb','mq'].forEach(i=>$(i).oninput=run);
 $('mq').value=new URLSearchParams(location.search).get('q')||'';run();if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el){el.scrollIntoView();el.style.outline='2px solid #079b43'}}
 mountTypeFilter('model-type-pills','mt')}
-async function renderWorthPage(){const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
+async function renderWorthPage(){const T=D.types;Object.keys(T).forEach(t=>opt($('wt'),t,(t==='Double Column'?'Double Column / Plano Miller':t)));D.bands.forEach(([k,l])=>opt($('wy'),k,l));
 const fill=()=>{const t=$('wt').value,d=T[t];$('wb').length=1;Object.keys(d.brands).sort().forEach(b=>opt($('wb'),'b:'+b,b));
 $('wr').length=1;Object.keys(d.regions).sort().forEach(r=>opt($('wr'),'r:'+r,r));Object.keys(d.cities).sort().forEach(c=>opt($('wr'),'c:'+c,c+' (city)'));};
 const bandLab=(y)=>(D.bands.find(x=>x[0]===y)||[])[1];
